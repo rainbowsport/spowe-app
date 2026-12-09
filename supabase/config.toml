@@ -1,0 +1,47 @@
+# Supabase CLI: lokale Entwicklung und CI (supabase db start / db reset).
+# Die Projekte in der Cloud verknüpft die GitHub Action mit «supabase link».
+project_id = "spowe2027"
+
+[api]
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+
+[db]
+port = 54322
+major_version = 15
+
+[studio]
+enabled = false
+
+[inbucket]
+enabled = false
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/**", "https://spowe.rainbowsport.ch/**"]
+enable_signup = false
+
+[auth.email]
+enable_signup = false
+otp_expiry = 86400
+
+[storage]
+enabled = true
+
+# Edge Functions: wer prüft den Aufruf?
+[functions.eventfrog-sync]
+verify_jwt = false        # prüft selbst den Header x-sync-secret
+[functions.mail-versand]
+verify_jwt = false        # vom Cron mit Secret aufgerufen
+[functions.sms-versand]
+verify_jwt = false
+[functions.auth-mail-hook]
+verify_jwt = false        # prüft die Signatur des Send Email Hooks
+[functions.kalender]
+verify_jwt = false        # Kalender-Apps schicken kein Login, nur den persönlichen Token
+[functions.social-aufraeumen]
+verify_jwt = false
+[functions.talent-einladen]
+verify_jwt = true         # nur mit Login aus der App

@@ -1,0 +1,59 @@
+# Prüft jede Änderung: Frontend baut, Datenbank-Migrationen laufen auf einer leeren Supabase-Datenbank,
+# Edge Functions sind typkorrekt. Läuft bei jedem Pull Request und auf main.
+name: Prüfen
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: pruefen-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://ci.supabase.co
+          VITE_SUPABASE_ANON_KEY: ci
+
+  datenbank:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Leere Datenbank starten und alle Migrationen einspielen
+        run: supabase db start
+      - name: Migrationen nochmals von Grund auf (prüft, dass sie wiederholbar sind)
+        run: supabase db reset --local
+      - name: Kurzer Funktionstest
+        run: |
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -c "
+            select count(*) as faq from info_faq;
+            select count(*) as kategorien from ticket_kategorie_def;
+            select proname from pg_proc where proname in ('buche_termin','ordne_ticket_zu','mein_status','ok_uebersicht') order by 1;"
+
+  functions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Typprüfung der Edge Functions
+        run: deno check supabase/functions/*/index.ts

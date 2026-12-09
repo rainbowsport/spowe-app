@@ -1,0 +1,17 @@
+# Abhängigkeiten und Build
+node_modules/
+app/dist/
+*.tsbuildinfo
+
+# Geheimnisse: nie ins Repo
+.env
+.env.*
+!.env.example
+supabase/.env
+supabase/.temp/
+supabase/.branches/
+
+# System
+.DS_Store
+Thumbs.db
+*.log

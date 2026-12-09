@@ -1,0 +1,15 @@
+# Schlägt einmal im Monat Updates als Pull Request vor (gebündelt, damit es übersichtlich bleibt).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /app
+    schedule:
+      interval: monthly
+    groups:
+      kleine-updates:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
