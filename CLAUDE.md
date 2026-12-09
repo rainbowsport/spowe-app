@@ -12,7 +12,8 @@ Ansprechperson und Freigabe: Matthias (OK). Live unter https://spowe.rainbowspor
   SMS (eCall), Kalender-Feed (iCal), Auth-Mail-Hook, Talent-Einladung, Aufräumen Social.
 - `app/` – Frontend: React + Vite + TypeScript, statische PWA, spricht direkt mit Supabase.
   `app/src/pages/` Teilnehmende, `talent/`, `crew/`, `ok/` (Team-Bereiche, lazy geladen).
-- `docs/` – Einrichtung und Betrieb.
+- `docs/` – Dokumentation: Überblick, Start-Checkliste, Einrichtung, Funktionen, Technik, Betrieb, Datenschutz.
+  Bei jeder Änderung an Verhalten oder Einrichtung die betroffene Doku im selben Pull Request nachführen.
 - Hosting Frontend: Cloudflare Pages (Projekt `spowe-app`, Direct Upload), ausgerollt nur über GitHub Actions.
   DNS von rainbowsport.ch liegt bei Netzone (CNAME `spowe` → `spowe-app.pages.dev`), nicht bei Cloudflare.
   Test und Vorschauen (`*.spowe-app.pages.dev`) sind per Cloudflare Access nur für sportweekend@ und info@rainbowsport.ch offen.
