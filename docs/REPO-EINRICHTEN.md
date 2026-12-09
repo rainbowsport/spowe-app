@@ -1,6 +1,6 @@
 # Repo und Ausrollen einrichten (einmalig)
 
-Reihenfolge: GitHub → Supabase Test → Netlify → Durchlauf mit Test-Event → Supabase Live.
+Reihenfolge: GitHub → Supabase Test → Cloudflare → Durchlauf mit Test-Event → Supabase Live.
 Alle Konten auf eine Vereinsadresse (z. B. sportweekend@rainbowsport.ch), mindestens zwei Admins pro Dienst.
 
 ## 1. GitHub
@@ -28,27 +28,40 @@ Alle Konten auf eine Vereinsadresse (z. B. sportweekend@rainbowsport.ch), mindes
 3. In GitHub: *Settings → Environments* → `test` anlegen:
    - Secrets: `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`
    - Variable: `SUPABASE_PROJECT_REF` (steht in der Projekt-URL)
-4. *Actions → Ausrollen → Run workflow*. Danach sind Datenbank und Edge Functions im Testprojekt.
+4. Erst wenn auch Cloudflare (Abschnitt 3) eingerichtet ist: *Actions → Ausrollen → Run workflow*. Danach sind Datenbank, Edge Functions und Frontend im Test.
    Den Job «live» beim ersten Mal ablehnen (Environment `live` existiert erst später).
 5. Restliche Einstellungen und Secrets (Eventfrog, Microsoft 365, eCall, Cron) gemäss `README.md`.
 6. Für Live dasselbe mit Projekt `spowe-live`, Environment `live` mit **Required reviewers** (z. B. Matthias + 1 OK-Person).
    Live-Projekt während der Saison (ca. Juni–Oktober) im **Pro-Plan**: keine Stilllegung, tägliche Backups.
 
-## 3. Netlify
+## 3. Cloudflare (Frontend)
 
-1. app.netlify.com → *Add new site → Import from Git* → GitHub → `spowe-app`. Die Einstellungen kommen aus `netlify.toml`.
-2. *Site configuration → Environment variables* (je Deploy-Kontext):
-   - `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
-   - Production → Live-Projekt, Deploy Previews und Branch deploys → Test-Projekt
-3. *Domain management → Add domain* `spowe.rainbowsport.ch`. Beim DNS von rainbowsport.ch: CNAME `spowe` → `<site>.netlify.app`.
-   HTTPS stellt Netlify automatisch aus.
+Das Frontend läuft als statische Seite auf Cloudflare Workers (Gratisplan reicht). Ausgerollt wird nur über GitHub Actions.
+
+1. Cloudflare-Konto auf die Vereinsadresse, zweite Person als Super Administrator einladen.
+2. **Domain:** `rainbowsport.ch` muss als Zone in Cloudflare liegen (Gratisplan, DNS zu Cloudflare umziehen),
+   damit `spowe.rainbowsport.ch` als Custom Domain funktioniert. Die übrigen DNS-Einträge (Website, Microsoft 365) werden dabei übernommen;
+   vor dem Umstellen der Nameserver die importierten Einträge mit dem bisherigen DNS vergleichen.
+3. *Workers & Pages → Konto-Subdomain* für workers.dev festlegen (z. B. `rainbowsport`). Darüber laufen die Vorschau-Links.
+4. *My Profile → API Tokens → Create Token* mit der Vorlage «Edit Cloudflare Workers» (nur für dieses Konto und die Zone rainbowsport.ch).
+5. In beiden GitHub-Umgebungen (`test`, `live`):
+   - Secret `CLOUDFLARE_API_TOKEN`
+   - Variablen `CLOUDFLARE_ACCOUNT_ID` (Cloudflare → rechte Spalte «Account ID»),
+     `VITE_SUPABASE_URL` und `VITE_SUPABASE_ANON_KEY` des jeweiligen Supabase-Projekts
+6. In Supabase *Authentication → URL Configuration → Redirect URLs* ergänzen:
+   - Test-Projekt: `https://*-spowe-app.rainbowsport.workers.dev/**`
+   - Live-Projekt: `https://spowe.rainbowsport.ch/**`
+
+Beim ersten Ausrollen auf Live legt Cloudflare die Domain `spowe.rainbowsport.ch` samt Zertifikat automatisch an.
 
 ## Ablauf einer Änderung
 
 1. Branch + Pull Request (von Hand, durch Claude oder Dependabot).
-2. GitHub prüft automatisch (Frontend-Build, Migrationen auf leerer DB, Edge Functions), Netlify erstellt eine Vorschau.
-3. Merge auf `main` → Frontend geht live, Datenbank/Functions werden auf **Test** ausgerollt.
-4. Im Test kurz prüfen, dann im Tab *Actions* den Job **live** freigeben.
+2. GitHub prüft automatisch (Frontend-Build, Migrationen auf leerer DB, Edge Functions) und lädt eine Vorschau
+   `https://pr-<nummer>-spowe-app.rainbowsport.workers.dev` hoch; der Link steht im Pull Request. Sie nutzt die Test-Datenbank,
+   aber ohne die neuen Migrationen des Pull Requests (die kommen erst beim Merge auf Test).
+3. Merge auf `main` → Datenbank, Edge Functions und Frontend gehen auf **Test** (`https://test-spowe-app.rainbowsport.workers.dev`).
+4. Im Test kurz prüfen, dann im Tab *Actions* den Job **live** freigeben: zuerst die Datenbank, dann das Frontend.
 
-Achtung: Das Frontend geht beim Merge sofort live, die Datenbank erst nach Freigabe. Braucht eine Änderung neue
-Datenbankfelder, zuerst die Migration allein mergen und auf Live freigeben, dann das Frontend.
+Rückgängig machen: Frontend in Cloudflare unter *Workers → spowe-app → Deployments* auf die vorherige Version zurückrollen.
+Datenbank: neue Migration, die die Änderung zurücknimmt (Pull Request).

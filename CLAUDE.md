@@ -13,6 +13,7 @@ Ansprechperson und Freigabe: Matthias (OK). Live unter https://spowe.rainbowspor
 - `app/` – Frontend: React + Vite + TypeScript, statische PWA, spricht direkt mit Supabase.
   `app/src/pages/` Teilnehmende, `talent/`, `crew/`, `ok/` (Team-Bereiche, lazy geladen).
 - `docs/` – Einrichtung und Betrieb.
+- Hosting Frontend: Cloudflare Workers (statische Assets, `app/wrangler.jsonc`), ausgerollt nur über GitHub Actions.
 
 ## Feste Regeln (vom OK so entschieden)
 
@@ -41,8 +42,8 @@ Ansprechperson und Freigabe: Matthias (OK). Live unter https://spowe.rainbowspor
 - Zeiten immer `timestamptz`; Anzeige in `Europe/Zurich` (Helfer in `app/src/lib/format.ts`).
 - Vor dem Pull Request: `cd app && npm run build` muss fehlerfrei laufen.
 - Änderungen als Pull Request auf einem eigenen Branch, nie direkt auf `main`.
-  Merge auf `main` rollt automatisch auf Test aus; Live erst nach Freigabe im Tab «Actions».
-- Keine Secrets ins Repo. Keys liegen in Supabase (`supabase secrets`), Netlify und GitHub Environments.
+  Merge auf `main` rollt Datenbank, Functions und Frontend auf Test aus; Live erst nach Freigabe im Tab «Actions».
+- Keine Secrets ins Repo. Keys liegen in Supabase (`supabase secrets`) und in den GitHub Environments.
 
 ## Bekannte offene Punkte
 

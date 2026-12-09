@@ -1,16 +1,18 @@
-# Spielt Datenbank-Migrationen und Edge Functions ein.
-#   1. Test: automatisch nach jedem Merge auf main (nur wenn sich supabase/ geändert hat)
-#   2. Live: erst nach Freigabe im Tab «Actions» (GitHub-Umgebung «live» mit Pflicht-Freigabe)
+# Rollt die ganze App aus: Datenbank-Migrationen, Edge Functions und Frontend (Cloudflare).
+#   1. Test: automatisch nach jedem Merge auf main.
+#      Frontend als Vorschau-Version unter https://test-spowe-app.<konto>.workers.dev (zeigt auf die Test-Datenbank).
+#   2. Live: erst nach Freigabe im Tab «Actions» (GitHub-Umgebung «live» mit Pflicht-Freigabe).
+#      Datenbank zuerst, dann das Frontend auf https://spowe.rainbowsport.ch.
 #
-# Pro GitHub-Umgebung («test» und «live») einrichten (Settings → Environments):
-#   Secrets:   SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD
-#   Variablen: SUPABASE_PROJECT_REF
+# Pro GitHub-Umgebung («test» und «live») unter Settings → Environments:
+#   Secrets:   SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD, CLOUDFLARE_API_TOKEN
+#   Variablen: SUPABASE_PROJECT_REF, VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, CLOUDFLARE_ACCOUNT_ID
 name: Ausrollen
 
 on:
   push:
     branches: [main]
-    paths: ["supabase/**"]
+    paths-ignore: ["docs/**", "**.md"]
   workflow_dispatch:
 
 concurrency:
@@ -20,7 +22,9 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    environment: test
+    environment:
+      name: test
+      url: ${{ steps.frontend.outputs.deployment-url }}
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
@@ -30,15 +34,34 @@ jobs:
         with:
           version: latest
       - run: supabase link --project-ref "${{ vars.SUPABASE_PROJECT_REF }}"
-      - name: Ausstehende Migrationen anzeigen
-        run: supabase migration list
       - run: supabase db push
       - run: supabase functions deploy --project-ref "${{ vars.SUPABASE_PROJECT_REF }}"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci && npm run build
+        working-directory: app
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+      - name: Frontend als Test-Vorschau hochladen (nicht live)
+        id: frontend
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: app
+          command: versions upload --preview-alias test
 
   live:
     needs: test
     runs-on: ubuntu-latest
-    environment: live            # wartet auf Freigabe durch eine berechtigte Person
+    environment:
+      name: live              # wartet auf Freigabe durch eine berechtigte Person
+      url: https://spowe.rainbowsport.ch
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
@@ -51,3 +74,21 @@ jobs:
       - run: supabase migration list
       - run: supabase db push
       - run: supabase functions deploy --project-ref "${{ vars.SUPABASE_PROJECT_REF }}"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci && npm run build
+        working-directory: app
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+      - name: Frontend live schalten
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: app
+          command: deploy

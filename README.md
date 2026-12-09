@@ -3,7 +3,7 @@
 Supabase (PostgreSQL, Auth, Edge Functions) als Backend für Check-in, Zimmer, Sportbuchung,
 Crew und Talents. Datenmodell: siehe Claude-Docs-Dokument «SPOWE 2027 – Datenmodell Event-App».
 
-- **Repo, Ausrollen, Netlify einrichten:** [`docs/REPO-EINRICHTEN.md`](docs/REPO-EINRICHTEN.md)
+- **Repo, Ausrollen, Cloudflare einrichten:** [`docs/REPO-EINRICHTEN.md`](docs/REPO-EINRICHTEN.md)
 - **Betrieb und Störungen:** [`docs/BETRIEB.md`](docs/BETRIEB.md)
 - **Regeln für Änderungen (auch für Claude):** [`CLAUDE.md`](CLAUDE.md)
 
@@ -20,8 +20,8 @@ Crew und Talents. Datenmodell: siehe Claude-Docs-Dokument «SPOWE 2027 – Daten
 | `supabase/migrations/20261209100000_loeschfristen.sql` | Gesundheitsdaten 14 Tage nach dem Weekend löschen, Sync danach stoppen |
 | `supabase/config.toml` | Supabase CLI (lokal und CI), Einstellungen der Edge Functions |
 | `app/` | Frontend: Web-App (PWA) für Teilnehmende, Talents, Crew und OK |
-| `.github/workflows/` | «Prüfen» bei jedem Pull Request, «Ausrollen» auf Test und (nach Freigabe) Live |
-| `netlify.toml` | Build und Weiterleitungen fürs Frontend auf Netlify |
+| `.github/workflows/` | «Prüfen» und Vorschau bei jedem Pull Request, «Ausrollen» auf Test und (nach Freigabe) Live |
+| `app/wrangler.jsonc` | Frontend auf Cloudflare Workers (Domain spowe.rainbowsport.ch) |
 
 ## Einrichten
 
@@ -304,20 +304,14 @@ npm run dev               # http://localhost:5173
 
 ### Veröffentlichen auf spowe.rainbowsport.ch
 
-```bash
-npm run build             # Ergebnis im Ordner app/dist
-```
+Das Frontend läuft auf **Cloudflare Workers** als statische Seite (`app/wrangler.jsonc`, Single-Page-App-Modus).
+Ausgerollt wird automatisch über GitHub Actions: nach dem Merge auf Test, nach Freigabe auf Live.
+Einrichtung (Konto, Domain, Token, GitHub-Umgebungen): [`docs/REPO-EINRICHTEN.md`](docs/REPO-EINRICHTEN.md).
 
-`app/dist` auf einen statischen Hoster laden, z. B. Netlify, Vercel, Cloudflare Pages oder ein Webhosting.
-Wichtig: Alle Pfade müssen auf `index.html` zeigen (Single-Page-App), sonst funktionieren Links wie
-`/pre-check-in` aus den Mails nicht. Bei Netlify reicht `app/public/_redirects`, bei Apache die beiliegende `.htaccess`.
-
-DNS: beim Hoster `spowe.rainbowsport.ch` als eigene Domain eintragen und bei rainbowsport.ch einen CNAME
-`spowe` auf die Adresse des Hosters setzen. HTTPS (Zertifikat) stellt der Hoster aus; ohne HTTPS gibt es keine Kamera für den Scanner.
+Lokal wie auf Cloudflare testen: `npm run vorschau` (baut und startet `wrangler dev`).
 
 ```bash
 supabase secrets set APP_URL=https://spowe.rainbowsport.ch
-supabase functions deploy talent-einladen
 ```
 
 ### Rollen fürs Team
