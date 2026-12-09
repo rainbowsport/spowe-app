@@ -8,6 +8,10 @@ updates:
     groups:
       kleine-updates:
         update-types: [minor, patch]
+    # Grosse Versionssprünge (React 19, Vite 8, TypeScript 7 …) nur bewusst und von Hand, nicht automatisch
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 5
   - package-ecosystem: github-actions
     directory: /
