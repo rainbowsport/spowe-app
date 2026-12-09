@@ -21,7 +21,7 @@ Crew und Talents. Datenmodell: siehe Claude-Docs-Dokument «SPOWE 2027 – Daten
 | `supabase/config.toml` | Supabase CLI (lokal und CI), Einstellungen der Edge Functions |
 | `app/` | Frontend: Web-App (PWA) für Teilnehmende, Talents, Crew und OK |
 | `.github/workflows/` | «Prüfen» und Vorschau bei jedem Pull Request, «Ausrollen» auf Test und (nach Freigabe) Live |
-| `app/wrangler.jsonc` | Frontend auf Cloudflare Workers (Domain spowe.rainbowsport.ch) |
+| `app/public/_headers` | Sicherheits- und Cache-Header auf Cloudflare Pages |
 
 ## Einrichten
 
@@ -304,11 +304,13 @@ npm run dev               # http://localhost:5173
 
 ### Veröffentlichen auf spowe.rainbowsport.ch
 
-Das Frontend läuft auf **Cloudflare Workers** als statische Seite (`app/wrangler.jsonc`, Single-Page-App-Modus).
+Das Frontend läuft auf **Cloudflare Pages** als statische Seite (Projekt `spowe-app`). Das DNS bleibt bei Netzone,
+nötig ist nur der CNAME `spowe` → `spowe-app.pages.dev`. Links wie `/pre-check-in` funktionieren ohne Zusatzeinstellung,
+weil Pages bei einer Single-Page-App ohne `404.html` automatisch `index.html` ausliefert.
 Ausgerollt wird automatisch über GitHub Actions: nach dem Merge auf Test, nach Freigabe auf Live.
 Einrichtung (Konto, Domain, Token, GitHub-Umgebungen): [`docs/REPO-EINRICHTEN.md`](docs/REPO-EINRICHTEN.md).
 
-Lokal wie auf Cloudflare testen: `npm run vorschau` (baut und startet `wrangler dev`).
+Lokal wie auf Cloudflare testen: `npm run vorschau` (baut und startet `wrangler pages dev`).
 
 ```bash
 supabase secrets set APP_URL=https://spowe.rainbowsport.ch

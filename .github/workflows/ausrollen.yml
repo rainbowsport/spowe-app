@@ -1,6 +1,6 @@
-# Rollt die ganze App aus: Datenbank-Migrationen, Edge Functions und Frontend (Cloudflare).
+# Rollt die ganze App aus: Datenbank-Migrationen, Edge Functions und Frontend (Cloudflare Pages, Projekt «spowe-app»).
 #   1. Test: automatisch nach jedem Merge auf main.
-#      Frontend als Vorschau-Version unter https://test-spowe-app.<konto>.workers.dev (zeigt auf die Test-Datenbank).
+#      Frontend unter https://test.spowe-app.pages.dev (zeigt auf die Test-Datenbank).
 #   2. Live: erst nach Freigabe im Tab «Actions» (GitHub-Umgebung «live» mit Pflicht-Freigabe).
 #      Datenbank zuerst, dann das Frontend auf https://spowe.rainbowsport.ch.
 #
@@ -47,14 +47,14 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-      - name: Frontend als Test-Vorschau hochladen (nicht live)
+      - name: Frontend auf die Test-Adresse hochladen (nicht live)
         id: frontend
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: app
-          command: versions upload --preview-alias test
+          command: pages deploy dist --project-name=spowe-app --branch=test --commit-dirty=true
 
   live:
     needs: test
@@ -85,10 +85,10 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-      - name: Frontend live schalten
+      - name: Frontend live schalten (Produktionszweig main = spowe.rainbowsport.ch)
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: app
-          command: deploy
+          command: pages deploy dist --project-name=spowe-app --branch=main --commit-dirty=true

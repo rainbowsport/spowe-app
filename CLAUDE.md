@@ -13,7 +13,8 @@ Ansprechperson und Freigabe: Matthias (OK). Live unter https://spowe.rainbowspor
 - `app/` – Frontend: React + Vite + TypeScript, statische PWA, spricht direkt mit Supabase.
   `app/src/pages/` Teilnehmende, `talent/`, `crew/`, `ok/` (Team-Bereiche, lazy geladen).
 - `docs/` – Einrichtung und Betrieb.
-- Hosting Frontend: Cloudflare Workers (statische Assets, `app/wrangler.jsonc`), ausgerollt nur über GitHub Actions.
+- Hosting Frontend: Cloudflare Pages (Projekt `spowe-app`, Direct Upload), ausgerollt nur über GitHub Actions.
+  DNS von rainbowsport.ch liegt bei Netzone (CNAME `spowe` → `spowe-app.pages.dev`), nicht bei Cloudflare.
 
 ## Feste Regeln (vom OK so entschieden)
 

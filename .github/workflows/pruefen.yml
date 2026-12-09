@@ -30,7 +30,7 @@ jobs:
           VITE_SUPABASE_URL: https://ci.supabase.co
           VITE_SUPABASE_ANON_KEY: ci
 
-  # Vorschau pro Pull Request: https://pr-<nummer>-spowe-app.<konto>.workers.dev, mit der Test-Datenbank.
+  # Vorschau pro Pull Request: https://pr-<nummer>.spowe-app.pages.dev, mit der Test-Datenbank.
   # Nicht für Dependabot (bekommt keine Secrets) und nicht für Pull Requests aus Forks.
   vorschau:
     if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
@@ -60,15 +60,12 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: app
-          command: versions upload --preview-alias pr-${{ github.event.pull_request.number }}
+          command: pages deploy dist --project-name=spowe-app --branch=pr-${{ github.event.pull_request.number }} --commit-dirty=true
       - name: Link in den Pull Request schreiben
         uses: actions/github-script@v7
-        env:
-          AUSGABE: ${{ steps.upload.outputs.command-output }}
         with:
           script: |
-            const out = process.env.AUSGABE ?? "";
-            const url = (out.match(/https:\/\/pr-[^\s]+workers\.dev/) || [])[0] ?? "(siehe Log des Jobs «vorschau»)";
+            const url = `https://pr-${context.issue.number}.spowe-app.pages.dev`;
             await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number,
               body: `Vorschau mit der Test-Datenbank: ${url}` });
 
