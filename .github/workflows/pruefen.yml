@@ -33,7 +33,7 @@ jobs:
   # Vorschau pro Pull Request: https://pr-<nummer>.spowe-app.pages.dev, mit der Test-Datenbank.
   # Nicht für Dependabot (bekommt keine Secrets) und nicht für Pull Requests aus Forks.
   vorschau:
-    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+    if: vars.AUSROLLEN_AKTIV == 'true' && github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
     needs: frontend
     runs-on: ubuntu-latest
     environment: test

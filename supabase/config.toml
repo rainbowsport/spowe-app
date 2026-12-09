@@ -9,12 +9,9 @@ extra_search_path = ["public", "extensions"]
 
 [db]
 port = 54322
-major_version = 15
+major_version = 17
 
 [studio]
-enabled = false
-
-[inbucket]
 enabled = false
 
 [auth]
@@ -24,7 +21,6 @@ additional_redirect_urls = ["http://localhost:5173/**", "https://spowe.rainbowsp
 enable_signup = false
 
 [auth.email]
-enable_signup = false
 otp_expiry = 86400
 
 [storage]

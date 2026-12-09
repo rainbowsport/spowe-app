@@ -17,6 +17,7 @@ Zeitbedarf: Teil A–D etwa einen halben Tag, Teil E (Testdurchlauf) zwei bis dr
 - [ ] Supabase-Projekt `spowe-test` (EU Frankfurt). → [3.2](3-einrichtung.md#32-supabase)
 - [ ] GitHub-Umgebung `test` mit Supabase-Secrets und -Variablen. → [3.2](3-einrichtung.md#32-supabase)
 - [ ] Cloudflare-Konto, Pages-Projekt `spowe-app`, API-Token, Variablen in der GitHub-Umgebung `test`. → [3.6](3-einrichtung.md#36-cloudflare-pages)
+- [ ] Repo-Variable `AUSROLLEN_AKTIV=true` setzen. → [3.1](3-einrichtung.md#31-github)
 - [ ] Erstes Ausrollen: *Actions → Ausrollen → Run workflow*. Job «test» grün, Job «live» ablehnen.
 - [ ] Vault-Einträge `projekt_url` und `sync_secret` im SQL-Editor. → [3.2](3-einrichtung.md#32-supabase)
 - [ ] Supabase-Einstellungen: Login, Redirect-URLs, Registrierung aus, Send Email Hook. → [3.2](3-einrichtung.md#32-supabase)

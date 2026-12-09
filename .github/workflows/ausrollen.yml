@@ -21,6 +21,8 @@ concurrency:
 
 jobs:
   test:
+    # Erst wenn Supabase und Cloudflare eingerichtet sind: Repo-Variable AUSROLLEN_AKTIV = true
+    if: vars.AUSROLLEN_AKTIV == 'true'
     runs-on: ubuntu-latest
     environment:
       name: test

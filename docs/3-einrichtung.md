@@ -38,6 +38,10 @@ Secret in Supabase, Cloudflare oder GitHub.
 | `CLOUDFLARE_API_TOKEN` | Secret | siehe 3.6 |
 | `CLOUDFLARE_ACCOUNT_ID` | Variable | Cloudflare → rechte Spalte «Account ID» |
 
+Zusätzlich auf Repo-Ebene (*Settings → Secrets and variables → Actions → Variables*): **`AUSROLLEN_AKTIV` = `true`**,
+sobald Supabase und Cloudflare für Test eingerichtet sind. Vorher überspringt GitHub das Ausrollen und die Vorschauen,
+statt jedes Mal mit Fehler abzubrechen.
+
 ## 3.2 Supabase
 
 ### Projekt
