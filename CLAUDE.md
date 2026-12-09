@@ -15,6 +15,7 @@ Ansprechperson und Freigabe: Matthias (OK). Live unter https://spowe.rainbowspor
 - `docs/` – Einrichtung und Betrieb.
 - Hosting Frontend: Cloudflare Pages (Projekt `spowe-app`, Direct Upload), ausgerollt nur über GitHub Actions.
   DNS von rainbowsport.ch liegt bei Netzone (CNAME `spowe` → `spowe-app.pages.dev`), nicht bei Cloudflare.
+  Test und Vorschauen (`*.spowe-app.pages.dev`) sind per Cloudflare Access nur für sportweekend@ und info@rainbowsport.ch offen.
 
 ## Feste Regeln (vom OK so entschieden)
 

@@ -59,6 +59,33 @@ bisherigen Anbieter; es braucht nur einen CNAME-Eintrag. Ausgerollt wird nur üb
 Adressen: Live `https://spowe.rainbowsport.ch` (auch `spowe-app.pages.dev`), Test `https://test.spowe-app.pages.dev`,
 Vorschau pro Pull Request `https://pr-<nummer>.spowe-app.pages.dev`.
 
+## 4. Testumgebung schützen (Cloudflare Access)
+
+Test- und Vorschau-Adressen (`test.spowe-app.pages.dev`, `pr-<nummer>.spowe-app.pages.dev`) sind nur für
+**sportweekend@rainbowsport.ch** und **info@rainbowsport.ch** zugänglich. Live (`spowe.rainbowsport.ch`) bleibt offen.
+
+Eine eigene Adresse wie `dev.spowe.rainbowsport.ch` lässt sich mit Access nicht schützen, solange das DNS bei Netzone liegt
+(Access verlangt, dass die Domain in Cloudflare verwaltet wird). Deshalb bleibt die Testumgebung auf `*.spowe-app.pages.dev`.
+
+1. Cloudflare → *Zero Trust* → Team-Namen wählen (z. B. `rainbowsport`), Plan **Free** (bis 50 Personen, keine Kosten).
+2. *Settings → Authentication → Login methods*: **One-time PIN** aktivieren. Der Code kommt per Mail an die Adresse.
+3. *Workers & Pages → spowe-app → Settings → General → Access policy → Enable access policy*.
+   Damit legt Cloudflare eine Access-Anwendung für alle Vorschau-Adressen `*.spowe-app.pages.dev` an.
+4. *Zero Trust → Access → Applications* → die neue Anwendung bearbeiten:
+   - Zusätzlich den Hostnamen `spowe-app.pages.dev` aufnehmen (Live soll nur über `spowe.rainbowsport.ch` laufen).
+   - Policy ersetzen: Action **Allow**, Include → **Emails**: `sportweekend@rainbowsport.ch`, `info@rainbowsport.ch`.
+     Sonst keine Regel (insbesondere nicht «Everyone» oder eine ganze Domain).
+   - Session Duration: 24 Stunden.
+5. Prüfen: `https://test.spowe-app.pages.dev` in einem privaten Browserfenster öffnen → Cloudflare fragt nach der Mailadresse.
+   `https://spowe.rainbowsport.ch` öffnet ohne Abfrage.
+
+Im **Test-Projekt von Supabase**: `supabase secrets set APP_URL=https://test.spowe-app.pages.dev`, damit Login-Links in
+Test-Mails auf die Testumgebung zeigen und nicht auf Live.
+
+**Mehrere Testpersonen:** Für Logins in der App selbst Plus-Adressen verwenden, z. B. `sportweekend+gast1@rainbowsport.ch`,
+`sportweekend+talent@rainbowsport.ch`. Microsoft 365 stellt sie ins gleiche Postfach. Die Cloudflare-Abfrage davor läuft
+immer mit einer der beiden freigegebenen Adressen.
+
 ## Ablauf einer Änderung
 
 1. Branch + Pull Request (von Hand, durch Claude oder Dependabot).
