@@ -191,7 +191,7 @@ Die Web-App läuft als statische Seite auf Cloudflare Pages (Gratisplan). Das DN
 | Adresse | Was |
 | --- | --- |
 | `https://spowe.rainbowsport.ch` | Live |
-| `https://spowe-app.pages.dev` | Live (zweite Adresse, per Access gesperrt) |
+| `https://spowe-app.pages.dev` | Live (zweite Adresse, bewusst offen, siehe 3.7) |
 | `https://test.spowe-app.pages.dev` | Test |
 | `https://pr-<nummer>.spowe-app.pages.dev` | Vorschau eines Pull Requests |
 
@@ -202,10 +202,11 @@ Test und Vorschauen sind nur für **sportweekend@rainbowsport.ch** und **info@ra
 
 1. Cloudflare → *Zero Trust* → Team-Namen wählen (z. B. `rainbowsport`), Plan **Free**.
 2. *Settings → Authentication → Login methods*: **One-time PIN** (Code per Mail).
-3. *Workers & Pages → spowe-app → Settings → Access policy → Enable*. Cloudflare legt eine Access-Anwendung für
-   `*.spowe-app.pages.dev` an.
+3. Access-Anwendung «SPOWE Test und Vorschauen» (selbst gehostet) für `*.spowe-app.pages.dev`, nur Login per Einmal-Code
+   (eingerichtet am 9.12.2026; alternativ *Workers & Pages → spowe-app → Settings → Enable access policy*).
 4. *Zero Trust → Access → Applications* → diese Anwendung bearbeiten:
-   - Hostname `spowe-app.pages.dev` ergänzen.
+   - **Nicht** `spowe-app.pages.dev` aufnehmen: Laut Cloudflare würde das Login dann auch vor der eigenen Domain
+     `spowe.rainbowsport.ch` erscheinen und dort nicht funktionieren. Die Produktionsadresse auf pages.dev zeigt ohnehin Live.
    - Policy: Action **Allow**, Include → **Emails**: `sportweekend@rainbowsport.ch`, `info@rainbowsport.ch`. Sonst nichts.
    - Session Duration 24 Stunden.
 5. Prüfen: Test im privaten Browserfenster fragt nach der Mailadresse, `spowe.rainbowsport.ch` nicht.
