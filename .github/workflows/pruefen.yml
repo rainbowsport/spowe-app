@@ -62,7 +62,7 @@ jobs:
           workingDirectory: app
           command: pages deploy dist --project-name=spowe-app --branch=pr-${{ github.event.pull_request.number }} --commit-dirty=true
       - name: Link in den Pull Request schreiben
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const url = `https://pr-${context.issue.number}.spowe-app.pages.dev`;
