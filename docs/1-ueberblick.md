@@ -72,6 +72,43 @@ flowchart LR
 
 Zusätzlich hat jeder Pull Request eine eigene Vorschau unter `pr-<nummer>.spowe-app.pages.dev` (mit der Test-Datenbank).
 
+### Wie eine Änderung von Test nach Live kommt
+
+Es gibt **einen** Branch (`main`) und zwei Umgebungen. Ein zweiter Branch für Live ist bewusst nicht vorgesehen.
+
+```
+Pull Request  →  main  →  Test (automatisch)  →  Freigabe im Tab «Actions»  →  Live
+```
+
+1. Jede Änderung kommt als Pull Request; GitHub prüft sie automatisch.
+2. Nach dem Merge auf `main` geht sie **automatisch auf Test**.
+3. Auf **Live** kommt **genau derselbe Stand**, aber erst, wenn eine berechtigte Person im Tab «Actions» freigibt.
+   Zuerst die Datenbank, dann die Web-App.
+
+| | Ein Branch + Freigabe (so eingerichtet) | Zwei Branches (z. B. `develop` und `main`) |
+| --- | --- | --- |
+| Was auf Live kommt | exakt das, was auf Test geprüft wurde | was beim Zusammenführen entsteht, kann abweichen |
+| Arbeit pro Änderung | ein Pull Request, ein Klick zum Freigeben | zwei Pull Requests |
+| Notfall-Korrektur | normaler Pull Request | muss in beide Branches |
+
+Einschränkung: Liegen mehrere Änderungen auf Test, die noch nicht freigegeben sind, gehen sie bei der Freigabe gemeinsam live.
+In der Woche vor dem Weekend darum nur noch mergen, was wirklich nötig ist.
+
+### Wie viele Konten pro Dienst
+
+Pro Dienst genügt **ein Konto** des Vereins. Getrennt werden Test und Live innerhalb des Kontos:
+
+| Dienst | Konten | Test und Live getrennt durch |
+| --- | --- | --- |
+| Eventfrog | 1 Veranstalterkonto | eigenes **Test-Event**; je ein eigener API-Key für Test und Live |
+| Supabase | 1 Konto (Organisation) | **zwei Projekte** `spowe-test` und `spowe-live`, also zwei getrennte Datenbanken |
+| Cloudflare | 1 Konto | **ein** Pages-Projekt `spowe-app`; Test und Live sind nur verschiedene Adressen darin |
+| GitHub | 1 Organisation, 1 Repo | zwei **Umgebungen** `test` und `live` mit je eigenen Zugangsdaten |
+| Microsoft 365 | bestehender Tenant | gleiche Mailbox; im Test nur Plus-Adressen (`sportweekend+gast1@…`) als Empfänger |
+| eCall | 1 Konto | gleicher API-Benutzer; im Test SMS nur an eigene Handys |
+
+Nur bei Supabase sind Test und Live wirklich getrennte Systeme. Deshalb können Testdaten nie in die Live-Datenbank gelangen.
+
 ## Dienste, Konten und Kosten
 
 Alle Konten laufen auf eine Vereinsadresse (sportweekend@rainbowsport.ch), mit mindestens zwei Personen als Admin.
