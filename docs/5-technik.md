@@ -148,7 +148,7 @@ flowchart LR
 1. Branch und Pull Request (von Hand, durch Claude oder Dependabot). Vorlage mit Checkliste füllt sich selbst.
 2. **Prüfen** (`.github/workflows/pruefen.yml`): Frontend-Build; alle Migrationen auf einer leeren Supabase-Datenbank
    (`supabase db start`, `db reset`); `deno check` der Edge Functions; Vorschau auf Cloudflare mit Link im Pull Request.
-3. Merge auf `main` → **Ausrollen** (`.github/workflows/ausrollen.yml`) auf Test: `supabase db push`,
+3. Merge auf `main` → **Ausrollen** (`.github/workflows/ausrollen.yml`) auf Test: `supabase db push --remote`,
    `supabase functions deploy`, Frontend auf `test.spowe-app.pages.dev`.
 4. Freigabe im Tab *Actions* → Live, Datenbank zuerst, dann Frontend.
 5. **Zurück:** Frontend in Cloudflare unter *Deployments* per «Rollback». Datenbank nur vorwärts: neue Migration.
