@@ -102,7 +102,11 @@ insert into rolle_zuordnung (person_id, rolle)
 select id, 'ok' from person where lower(email) = 'sportweekend@rainbowsport.ch';
 ```
 
-Danach auf der Login-Seite den Link anfordern. Alle weiteren Rollen vergibt das OK in der App unter **OK → Rollen**.
+Weil die App keine Konten selbst anlegt (Registrierung aus), braucht die erste Person zusätzlich ein Login-Konto:
+Supabase → *Authentication → Users → Add user → Send invitation* mit derselben Adresse. Das Konto wird automatisch
+mit der Person verknüpft (Trigger `verknuepfe_login`). Danach auf der Login-Seite den Link anfordern.
+Ohne Microsoft-365-Hook verschickt Supabase die Mail mit dem eigenen Mailversand, der nur an Mitglieder des
+Supabase-Teams zustellt. Alle weiteren Rollen vergibt das OK in der App unter **OK → Rollen**.
 
 ## 3.3 Eventfrog
 
