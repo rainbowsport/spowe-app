@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { db } from "../lib/supabase";
-import { useApp } from "../lib/session";
 
-// Fusszeile: Copyright (Verein), Entwicklung (Ackle & Partner AG),
+// Fusszeile: Copyright (Verein), «Powered by» Ackle & Partner AG,
 // App-Version (Commit beim Build) und Datenbank-Version (letzte Migration).
 // Hilft bei Rückmeldungen und zeigt, ob Test und Live gleich weit sind.
 const gebaut = new Date(__APP_GEBAUT__).toLocaleString("de-CH", {
@@ -16,7 +15,6 @@ function migration(v: string) {
 }
 
 export default function Version({ mitDb = true }: { mitDb?: boolean }) {
-  const { t } = useApp();
   const [dbv, setDbv] = useState<string | null>(null);
   useEffect(() => {
     if (!mitDb) return;
@@ -26,7 +24,7 @@ export default function Version({ mitDb = true }: { mitDb?: boolean }) {
   return (
     <footer className="fusszeile">
       <div>© {new Date().getFullYear()} Rainbow Sport Zürich</div>
-      <div>{t("Entwickelt von", "Developed by")} <a href="https://ackle.ch" target="_blank" rel="noopener">Ackle &amp; Partner AG</a></div>
+      <div>Powered by <a href="https://ackle.ch" target="_blank" rel="noopener">Ackle &amp; Partner AG</a></div>
       <div className="version" title={`App gebaut ${gebaut}${dbv ? ` · Migration ${dbv}` : ""}`}>
         App {__APP_VERSION__} · {gebaut}{dbv && <> · DB {migration(dbv)}</>}
       </div>
