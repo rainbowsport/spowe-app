@@ -90,6 +90,7 @@ nicht fertig sind. Der Pre-Check-in lässt sich jederzeit wieder ändern.
 Namensschild, Sprache, SMS ein/aus, Pre-Check-in bearbeiten, Profil bei «Leute», **Kalender abonnieren**
 (Apple, Google, Outlook; persönlicher Link, kann erneuert werden), Feedback (auch anonym), Abmelden.
 Name und E-Mail kommen aus dem Ticket und lassen sich in der App nicht ändern.
+Fusszeile (unter «Ich» und auf der Login-Seite): © Rainbow Sport Zürich, «Entwickelt von Ackle & Partner AG», Version von App und DB.
 
 ## 4.2 Talents
 
