@@ -19,6 +19,10 @@ Technische Details: Supabase → *Edge Functions → (Function) → Logs*, und `
 
 ## Was tun, wenn …
 
+Bei jeder Rückmeldung zuerst die **Version** notieren: Fusszeile unter «Ich» (Login-Seite nur App).
+«App a1b2c3d» ist der Commit auf GitHub, «DB 11.12.2026 08:00» die zuletzt eingespielte Migration.
+So sieht man auch, ob Test und Live gleich weit sind.
+
 ### … neue Tickets nicht in der App erscheinen
 
 - «Letzter Sync» älter als 15 Minuten: `select * from cron.job where jobname = 'eventfrog-sync';` prüfen, Vault-Einträge
