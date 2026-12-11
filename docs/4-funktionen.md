@@ -135,7 +135,7 @@ Erreichbar über die Kachel «OK» auf der Startseite. Jede Rolle sieht nur ihre
 | Badges | Hospitality, OK | Namensschilder A4 (3 × 8 Etiketten, 70 × 37 mm) drucken, filterbar nach Rolle |
 | Meldungen | OK | Gemeldete Profile, ausblenden, einblenden, erledigen |
 | Feedback | OK, Programme | Bewertungen und Texte, Durchschnitt pro Bereich |
-| Einstellungen | je nach Rolle | App-Einstellungen, Buchungsphasen, Räume, Öffnungszeiten, Sportarten, Ticketkategorien, Check-in-Material, Profil-Fragen |
+| Einstellungen | je nach Rolle | Event (Titel, Datum, Ort aus Eventfrog oder von Hand; Nächte und Mahlzeiten anlegen), App-Einstellungen, Buchungsphasen, Räume, Öffnungszeiten, Sportarten, Ticketkategorien, Check-in-Material, Profil-Fragen |
 
 ### Automatisch planen (Stundenplan)
 

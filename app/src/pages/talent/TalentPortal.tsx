@@ -2,19 +2,30 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { db, q, type Row } from "../../lib/supabase";
 import { useApp } from "../../lib/session";
+import { eventTage, uhrzeit, useEvent, wochentag, type EventDaten } from "../../lib/event";
 import { isoZuLokal, lokalZuIso, tag, tagZeit, von_bis } from "../../lib/format";
 import { ANGEBOT_STATUS, WELT, lbl } from "../../lib/labels";
 import { Badge, Btn, Card, Fehler, Field, Hinweis, Input, Laden, Leer, Page, Textarea, toast, useAktion, useLaden } from "../../components/ui";
 
-// Zeitfenster des Weekends für die Schnellwahl der Verfügbarkeit
-const VORLAGEN = [
-  { de: "Freitag ab 16:00", en: "Friday from 4 pm", von: "2027-09-24T16:00", bis: "2027-09-24T23:00" },
-  { de: "Samstag ganzer Tag", en: "Saturday all day", von: "2027-09-25T08:00", bis: "2027-09-25T22:00" },
-  { de: "Sonntag bis 16:00", en: "Sunday until 4 pm", von: "2027-09-26T08:00", bis: "2027-09-26T16:00" },
-];
+// Zeitfenster des Weekends für die Schnellwahl der Verfügbarkeit – aus Beginn/Ende des Events
+function vorlagen(ev: EventDaten) {
+  const tage = eventTage(ev);
+  const ab = uhrzeit(ev.beginn), bis = uhrzeit(ev.ende);
+  return tage.map((t, i) => {
+    const erster = i === 0, letzter = i === tage.length - 1;
+    const wde = wochentag(t, "de"), wen = wochentag(t, "en");
+    if (erster && !letzter) return { de: `${wde} ab ${ab}`, en: `${wen} from ${ab}`, von: `${t}T${ab}`, bis: `${t}T23:00` };
+    if (letzter && !erster) return { de: `${wde} bis ${bis}`, en: `${wen} until ${bis}`, von: `${t}T08:00`, bis: `${t}T${bis}` };
+    if (erster && letzter) return { de: `${wde} ${ab}–${bis}`, en: `${wen} ${ab}–${bis}`, von: `${t}T${ab}`, bis: `${t}T${bis}` };
+    return { de: `${wde} ganzer Tag`, en: `${wen} all day`, von: `${t}T08:00`, bis: `${t}T22:00` };
+  });
+}
 
 export default function TalentPortal() {
   const { status, t, lang } = useApp();
+  const ev = useEvent();
+  const VORLAGEN = vorlagen(ev);
+  const tage = eventTage(ev);
   const ich = status!.person.id;
   const d = useLaden(async () => {
     const [profil, angebote, verf, einsaetze] = await Promise.all([
@@ -109,7 +120,7 @@ export default function TalentPortal() {
           {VORLAGEN.map((v) => <Btn key={v.von} small variant="soft" onClick={() => verfDazu(v.von, v.bis)}>+ {lang === "en" ? v.en : v.de}</Btn>)}
         </div>
         <div className="grid2">
-          <Field label={t("Von", "From")}><Input type="datetime-local" value={von} min="2027-09-24T08:00" max="2027-09-26T20:00" onChange={(e) => setVon(e.target.value)} /></Field>
+          <Field label={t("Von", "From")}><Input type="datetime-local" value={von} min={`${tage[0]}T08:00`} max={`${tage[tage.length - 1]}T23:00`} onChange={(e) => setVon(e.target.value)} /></Field>
           <Field label={t("Bis", "Until")}><Input type="datetime-local" value={bis || (von ? isoZuLokal(new Date(new Date(lokalZuIso(von)!).getTime() + 3 * 3600e3).toISOString()) : "")} onChange={(e) => setBis(e.target.value)} /></Field>
         </div>
         <Btn small variant="ghost" onClick={() => verfDazu(von, bis)}>{t("Zeitfenster hinzufügen", "Add time slot")}</Btn>

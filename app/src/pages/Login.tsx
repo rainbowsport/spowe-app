@@ -5,9 +5,12 @@ import { useApp } from "../lib/session";
 import { Btn, Field, Fehler, Hinweis, Input, Segment, Stripe, useLaden } from "../components/ui";
 import Installieren, { istInstalliert } from "../components/Installieren";
 import Version from "../components/Version";
+import { useEvent, zeitraumKurz } from "../lib/event";
 
 export default function Login() {
   const { t, lang, setLang } = useApp();
+  const ev = useEvent();
+  const [titel1, ...titelRest] = ev.titel.split(" ");
   const loc = useLocation();
   const [email, setEmail] = useState("");
   const [gesendet, setGesendet] = useState(false);
@@ -57,7 +60,7 @@ export default function Login() {
         <Stripe />
       </div>
       <div className="row-between" style={{ alignItems: "flex-start" }}>
-        <div className="brand">SPOWE<br />Filzbach 2027<small>Rainbow Sport Zürich · 24.–26.09.2027</small></div>
+        <div className="brand">{titel1}{titelRest.length > 0 && <><br />{titelRest.join(" ")}</>}<small>Rainbow Sport Zürich · {zeitraumKurz(ev)}</small></div>
         <div style={{ width: 96 }}>
           <Segment value={lang} onChange={setLang} options={[{ value: "de", label: "DE" }, { value: "en", label: "EN" }]} />
         </div>

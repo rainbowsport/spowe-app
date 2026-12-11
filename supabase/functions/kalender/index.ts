@@ -11,6 +11,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { baueKalender, type Eintrag } from "../_shared/ical.ts";
+import { ladeEvent, slug } from "../_shared/event.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -28,12 +29,13 @@ Deno.serve(async (req) => {
 
   const sprache = (data[0].sprache === "en" ? "en" : "de") as "de" | "en";
   const app = (Deno.env.get("APP_URL") ?? "").replace(/\/$/, "");
-  const ics = baueKalender(data as Eintrag[], sprache, app);
+  const ev = await ladeEvent(db);
+  const ics = baueKalender(data as Eintrag[], sprache, app, ev);
 
   return new Response(ics, {
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
-      "Content-Disposition": 'inline; filename="spowe2027.ics"',
+      "Content-Disposition": `inline; filename="${slug(ev)}.ics"`,
       "Cache-Control": "private, max-age=300",
       "X-Robots-Tag": "noindex",
     },

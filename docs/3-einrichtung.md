@@ -124,6 +124,7 @@ Danach auf der Login-Seite den Link anfordern. Alle weiteren Rollen vergibt das 
    | Schritt | Aufruf | Danach |
    | --- | --- | --- |
    | Event finden | `curl -H "x-sync-secret: $S" "$F?modus=events"` | `EVENTFROG_EVENT_ID` setzen |
+   | Event-Stammdaten | `curl -H "x-sync-secret: $S" "$F?modus=event"` | Titel, Beginn, Ende, Ort prüfen (nicht gespeichert). Der Sync übernimmt sie danach selbst; dann unter **OK → Einstellungen → App** «Nächte und Mahlzeiten anlegen» |
    | Kategorien | `curl -H "x-sync-secret: $S" "$F?modus=kategorien"` | IDs unter **OK → Einstellungen → Ticketkategorien** eintragen; unbekannte Kategorien landen sonst in den Klärungen |
    | Struktur (ohne Personendaten) | `curl -H "x-sync-secret: $S" "$F?modus=struktur"` | Ausgabe an Claude: Feldnamen in `normalize.ts` exakt setzen, Inhalt des QR-Codes klären |
    | Probe (maskiert, ohne Speichern) | `curl -H "x-sync-secret: $S" "$F?modus=probe"` | Kategorie, Ernährung, Zimmerwunsch, Interessen prüfen |

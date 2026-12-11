@@ -1,3 +1,4 @@
+import { anreiseTag, EVENT_STANDARD, type EventInfo, zeitraum } from "./event.ts";
 // Mailvorlagen DE/EN im Stil des App-Entwurfs (weisser Grund, Violett, Regenbogenstreifen).
 // E-Mail-taugliches HTML: Tabellen-Layout, Inline-Styles, keine externen Bilder oder Schriften.
 // Platzhalter in [ECKIGEN KLAMMERN] vor dem Livegang ersetzen.
@@ -45,7 +46,7 @@ interface Inhalt {
   box?: { titel: string; text: string };
 }
 
-function rahmen(sp: Sprache, i: Inhalt, link: string): Mail {
+function rahmen(sp: Sprache, i: Inhalt, link: string, ev: EventInfo): Mail {
   const streifen = REGENBOGEN.map((c) => `<td style="height:6px;background:${c};font-size:0;line-height:0">&nbsp;</td>`).join("");
   const p = (t: string) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.55;color:${FARBE.text}">${t}</p>`;
   const html = `<!doctype html>
@@ -56,7 +57,7 @@ function rahmen(sp: Sprache, i: Inhalt, link: string): Mail {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:584px;background:${FARBE.karte};border-radius:12px;overflow:hidden;font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif">
 <tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${streifen}</tr></table></td></tr>
 <tr><td style="padding:32px 36px 12px">
-<p style="margin:0 0 16px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:${FARBE.leise}">SPOWE Filzbach 2027 · ${sp === "de" ? "24.–26. September" : "24–26 September"}</p>
+<p style="margin:0 0 16px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:${FARBE.leise}">${esc(ev.titel)} · ${esc(zeitraum(ev, sp))}</p>
 <h1 style="margin:0 0 20px;font-size:28px;line-height:1.2;color:${FARBE.text}">${i.titel}</h1>
 ${i.absaetze.map(p).join("\n")}
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 16px"><tr><td style="background:${FARBE.akzent};border-radius:10px">
@@ -69,8 +70,8 @@ ${i.box ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="
 </td></tr>
 <tr><td style="background:${FARBE.box};padding:18px 36px;font-size:12px;line-height:1.6;color:${FARBE.leise}">
 ${sp === "de"
-    ? "Rainbow Sport Zürich · Sportweekend 2027 im Sportzentrum Kerenzerberg, Filzbach<br>Fragen? Antworte einfach auf diese Mail."
-    : "Rainbow Sport Zürich · Sports weekend 2027 at Sportzentrum Kerenzerberg, Filzbach<br>Questions? Just reply to this email."}
+    ? `Rainbow Sport Zürich · ${esc(ev.titel)}, ${esc(ev.ort)}<br>Fragen? Antworte einfach auf diese Mail.`
+    : `Rainbow Sport Zürich · ${esc(ev.titel)}, ${esc(ev.ort)}<br>Questions? Just reply to this email.`}
 </td></tr>
 </table></td></tr></table></body></html>`;
 
@@ -87,7 +88,9 @@ ${sp === "de"
   return { betreff: i.betreff, html, text };
 }
 
-export function baueMail(v: Vorlage, sp: Sprache, d: MailDaten): Mail {
+export function baueMail(v: Vorlage, sp: Sprache, d: MailDaten, ev: EventInfo = EVENT_STANDARD): Mail {
+  const titel = ev.titel;
+  const tagAn = anreiseTag(ev, sp);
   const n = esc(d.vorname || (sp === "de" ? "du" : "there"));
   const de = sp === "de";
   const loginHinweis = de
@@ -97,12 +100,12 @@ export function baueMail(v: Vorlage, sp: Sprache, d: MailDaten): Mail {
   switch (v) {
     case "willkommen":
       return rahmen(sp, {
-        betreff: de ? "Willkommen beim SPOWE 2027 – richte jetzt deinen Zugang ein" : "Welcome to SPOWE 2027 – set up your access",
+        betreff: de ? `Willkommen beim ${titel} – richte jetzt deinen Zugang ein` : `Welcome to ${titel} – set up your access`,
         titel: de ? `Hallo ${n}, schön bist du dabei!` : `Hi ${n}, great to have you!`,
         absaetze: [
           de
-            ? `Dein Ticket${d.kategorie ? ` <strong>${esc(d.kategorie)}</strong>` : ""} ist bestätigt. Damit am Freitag beim Ankommen alles schnell geht, richte jetzt deinen Zugang zur SPOWE-App ein. Das dauert etwa fünf Minuten.`
-            : `Your ticket${d.kategorie ? ` <strong>${esc(d.kategorie)}</strong>` : ""} is confirmed. To make arrival on Friday quick, please set up your access to the SPOWE app now. It takes about five minutes.`,
+            ? `Dein Ticket${d.kategorie ? ` <strong>${esc(d.kategorie)}</strong>` : ""} ist bestätigt. Damit am ${esc(tagAn)} beim Ankommen alles schnell geht, richte jetzt deinen Zugang zur SPOWE-App ein. Das dauert etwa fünf Minuten.`
+            : `Your ticket${d.kategorie ? ` <strong>${esc(d.kategorie)}</strong>` : ""} is confirmed. To make arrival on ${esc(tagAn)} quick, please set up your access to the SPOWE app now. It takes about five minutes.`,
           de
             ? "In der App wählst du, was auf deinem Namensschild steht, prüfst Anreise, Essen und Unverträglichkeiten und sagst uns, ob du in einer Crew-Schicht mithilfst."
             : "In the app you choose what goes on your name badge, check travel, food and allergies, and let us know whether you’d like to help in a crew shift.",
@@ -110,20 +113,20 @@ export function baueMail(v: Vorlage, sp: Sprache, d: MailDaten): Mail {
         knopf: de ? "Jetzt einrichten" : "Set up now",
         hinweis: loginHinweis,
         box: d.frist ? { titel: de ? `Bitte bis ${esc(datum(d.frist, sp))} erledigen` : `Please complete by ${esc(datum(d.frist, sp))}`,
-          text: de ? "Wer den Pre-Check-in abgeschlossen hat, nimmt am Freitag die Fast Lane: Code zeigen, Schlüssel holen, fertig."
-            : "Once your pre-check-in is done, you take the fast lane on Friday: show your code, get your key, done." } : undefined,
-      }, d.link);
+          text: de ? `Wer den Pre-Check-in abgeschlossen hat, nimmt am ${esc(tagAn)} die Fast Lane: Code zeigen, Schlüssel holen, fertig.`
+            : `Once your pre-check-in is done, you take the fast lane on ${esc(tagAn)}: show your code, get your key, done.` } : undefined,
+      }, d.link, ev);
 
     case "erinnerung_precheckin":
       return rahmen(sp, {
         betreff: de ? `Erinnerung: Pre-Check-in bis ${datum(d.frist, sp)}` : `Reminder: pre-check-in by ${datum(d.frist, sp)}`,
         titel: de ? `${n}, dein Pre-Check-in fehlt noch` : `${n}, your pre-check-in is still open`,
         absaetze: [de
-          ? `Bitte erledige ihn bis <strong>${esc(datum(d.frist, sp))}</strong>. Es dauert nur ein paar Minuten, und am Freitag nimmst du dann die Fast Lane statt den Help Desk.`
-          : `Please complete it by <strong>${esc(datum(d.frist, sp))}</strong>. It only takes a few minutes, and on Friday you’ll use the fast lane instead of the help desk.`],
+          ? `Bitte erledige ihn bis <strong>${esc(datum(d.frist, sp))}</strong>. Es dauert nur ein paar Minuten, und am ${esc(tagAn)} nimmst du dann die Fast Lane statt den Help Desk.`
+          : `Please complete it by <strong>${esc(datum(d.frist, sp))}</strong>. It only takes a few minutes, and on ${esc(tagAn)} you’ll use the fast lane instead of the help desk.`],
         knopf: de ? "Pre-Check-in öffnen" : "Open pre-check-in",
         hinweis: loginHinweis,
-      }, d.link);
+      }, d.link, ev);
 
     case "buchung_offen":
       return rahmen(sp, {
@@ -139,7 +142,7 @@ export function baueMail(v: Vorlage, sp: Sprache, d: MailDaten): Mail {
         ],
         knopf: de ? "Programm ansehen" : "View programme",
         hinweis: loginHinweis,
-      }, d.link);
+      }, d.link, ev);
 
     case "platz_frei":
       return rahmen(sp, {
@@ -155,16 +158,16 @@ export function baueMail(v: Vorlage, sp: Sprache, d: MailDaten): Mail {
         ],
         knopf: de ? "Platz annehmen" : "Accept place",
         hinweis: loginHinweis,
-      }, d.link);
+      }, d.link, ev);
 
     case "talent_einladung":
       return rahmen(sp, {
-        betreff: de ? "Deine Einladung als Talent beim SPOWE 2027" : "Your invitation as a talent at SPOWE 2027",
+        betreff: de ? `Deine Einladung als Talent beim ${titel}` : `Your invitation as a talent at ${titel}`,
         titel: de ? `Hallo ${n}, danke fürs Mitgestalten!` : `Hi ${n}, thanks for shaping the weekend!`,
         absaetze: [
           de
-            ? "Wir freuen uns, dass du am SPOWE 2027 eine Lektion, einen Workshop oder einen Talk anbieten möchtest. In der App erfasst du deine Angebote, deine Verfügbarkeit und was du an Material und Raum brauchst."
-            : "We’re delighted you’d like to offer a session, workshop or talk at SPOWE 2027. In the app you enter your offers, your availability and what you need in terms of equipment and space.",
+            ? `Wir freuen uns, dass du am ${esc(titel)} eine Lektion, einen Workshop oder einen Talk anbieten möchtest. In der App erfasst du deine Angebote, deine Verfügbarkeit und was du an Material und Raum brauchst.`
+            : `We’re delighted you’d like to offer a session, workshop or talk at ${esc(titel)}. In the app you enter your offers, your availability and what you need in terms of equipment and space.`,
           de
             ? "Das Programme-Team plant danach alle Angebote und meldet sich bei dir mit Zeit und Raum."
             : "The programme team then schedules all offers and gets back to you with time and room.",
@@ -173,7 +176,7 @@ export function baueMail(v: Vorlage, sp: Sprache, d: MailDaten): Mail {
         hinweis: de
           ? "Der Knopf meldet dich direkt an, ohne Passwort. Funktioniert er nicht mehr, forderst du in der App einen neuen Link an."
           : "The button signs you in directly, no password needed. If it no longer works, request a new link in the app.",
-      }, d.link);
+      }, d.link, ev);
 
     case "login":
     default:
@@ -190,6 +193,6 @@ export function baueMail(v: Vorlage, sp: Sprache, d: MailDaten): Mail {
           text: de ? "Hast du die SPOWE-App auf dem Startbildschirm, tipp den Code dort auf der Anmeldeseite ein. So bleibst du in der App angemeldet."
             : "If you have the SPOWE app on your home screen, type the code on its sign-in page. That keeps you signed in inside the app.",
         } : undefined,
-      }, d.link);
+      }, d.link, ev);
   }
 }

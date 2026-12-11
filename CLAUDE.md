@@ -53,6 +53,5 @@ Ansprechperson und Freigabe: Matthias (OK). Live unter https://spowe.rainbowspor
 - Eventfrog-Feldnamen der Formularfragen sind heuristisch (`supabase/functions/eventfrog-sync/normalize.ts`,
   Tabelle `eventfrog_feld_mapping`). Mit `?modus=struktur` gegen das echte Event prüfen.
 - Inhalt des Eventfrog-QR-Codes unbekannt: `ticketAusScan` in `app/src/components/QrScanner.tsx`.
-- Fest auf 2027 programmiert (vor 2028 in Einstellungen verschieben): `TAGE` in `app/src/pages/ok/Planung.tsx`,
-  `STANDARD_OEFFNUNG` in `app/src/pages/ok/planer.ts`, `VORLAGEN` in `app/src/pages/talent/TalentPortal.tsx`,
-  Seeds für Nächte und Mahlzeiten in der ersten Migration.
+- Event-Stammdaten (Titel, Beginn, Ende, Ort) nie fest einbauen: Frontend `useEvent()` aus `app/src/lib/event.tsx`,
+  Edge Functions `ladeEvent()` aus `supabase/functions/_shared/event.ts`. Feldnamen von Eventfrog mit `?modus=event` prüfen.

@@ -5,8 +5,8 @@ import { isoZuLokal, lokalZuIso, tag, tagZeit, von_bis, zeit } from "../../lib/f
 import { ANGEBOT_STATUS, TERMIN_STATUS, WELT, lbl, optionen } from "../../lib/labels";
 import { Badge, Btn, Fehler, Field, Hinweis, Input, Laden, Leer, Page, Segment, Select, Sheet, toast, useAktion, useLaden } from "../../components/ui";
 import { planeVorschlag, type Vorschlag } from "./planer";
+import { eventTage, useEvent } from "../../lib/event";
 
-const TAGE = ["2027-09-24", "2027-09-25", "2027-09-26"];
 const START_H = 8, ENDE_H = 23, ZEILE = 18;   // 15-Minuten-Zeilen à 18 px
 const FARBE: Record<string, string> = {
   move: "#E8403A", explore: "#2E9A57", learn: "#3C7DE0", play: "#E0861B", connect: "#C9A800",
@@ -115,7 +115,8 @@ function Konflikte({ d }: { d: Daten }) {
 }
 
 function Stundenplan({ d, neu }: { d: Daten; neu: () => void }) {
-  const [tagWahl, setTagWahl] = useState(TAGE[1]);
+  const TAGE = eventTage(useEvent());
+  const [tagWahl, setTagWahl] = useState(TAGE[1] ?? TAGE[0]);
   const [edit, setEdit] = useState<Row | null>(null);
   const [ziel, setZiel] = useState<string | null>(null);
   const a = useAktion();
@@ -302,12 +303,13 @@ function TerminEditor({ t, d, onClose, onSaved }: { t: Row; d: Daten; onClose: (
 }
 
 function AutoPlan({ d, neu }: { d: Daten; neu: () => void }) {
+  const ev = useEvent();
   const [vorschlaege, setVorschlaege] = useState<Vorschlag[] | null>(null);
   const [wahl, setWahl] = useState<Set<number>>(new Set());
   const a = useAktion();
 
   function rechnen() {
-    const v = planeVorschlag(d);
+    const v = planeVorschlag({ ...d, ev });
     setVorschlaege(v); setWahl(new Set(v.map((_, i) => i)));
   }
   async function uebernehmen() {
