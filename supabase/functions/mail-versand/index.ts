@@ -9,6 +9,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { baueMail, type Sprache, type Vorlage } from "../_shared/mail-vorlagen.ts";
 import { GraphFehler, sendeMail } from "../_shared/graph.ts";
+import { appLoginLink } from "../_shared/app-link.ts";
 
 const env = (k: string) => {
   const v = Deno.env.get(k);
@@ -54,12 +55,12 @@ Deno.serve(async (req) => {
           type: "invite", email: m.empfaenger, options: { redirectTo: ziel },
         }));
       }
-      if (le || !link?.properties?.action_link) throw new GraphFehler(`Login-Link: ${le?.message ?? "leer"}`, true);
+      if (le || !link?.properties?.hashed_token) throw new GraphFehler(`Login-Link: ${le?.message ?? "leer"}`, true);
 
       const mail = baueMail(m.vorlage as Vorlage, (m.sprache ?? "de") as Sprache, {
         ...m.daten,
         frist: m.daten?.frist ?? (m.vorlage === "willkommen" ? frist?.wert : undefined),
-        link: link.properties.action_link,
+        link: appLoginLink(ziel, link.properties.hashed_token, link.properties.verification_type),
       });
 
       await sendeMail(m.empfaenger, mail);

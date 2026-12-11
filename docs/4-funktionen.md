@@ -23,6 +23,9 @@ Unten fünf Bereiche: **Start, Programm, Leute, Infos, Ich**.
 - **iPhone und iPad:** Apple bietet keinen Knopf dafür an; «So geht’s» zeigt die drei Handgriffe
   (Teilen → «Zum Home-Bildschirm» → Hinzufügen). Danach in der App einmal mit dem Code anmelden.
 - Ist die App schon installiert, bleibt die Karte weg. «Später» blendet sie 14 Tage aus (nur auf diesem Gerät).
+- **Links aus den Mails** zeigen auf die App selbst (`/anmelden`). Auf Android öffnen sie die installierte App direkt.
+  Auf dem iPhone geht das technisch nicht (Apple erlaubt es nur nativen Apps): Der Link öffnet Safari, in der
+  installierten App meldet man sich mit dem Code aus der Mail an.
 
 ### Start
 

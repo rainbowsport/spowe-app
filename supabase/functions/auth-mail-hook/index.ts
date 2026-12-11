@@ -12,6 +12,7 @@ import { Webhook } from "npm:standardwebhooks@1.0.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { baueMail, type Sprache } from "../_shared/mail-vorlagen.ts";
 import { sendeMail } from "../_shared/graph.ts";
+import { appLoginLink } from "../_shared/app-link.ts";
 
 interface HookPayload {
   user: { email: string; new_email?: string; user_metadata?: Record<string, unknown> };
@@ -50,9 +51,8 @@ Deno.serve(async (req) => {
     const vorname = (person as { vorname?: string } | null)?.vorname;
     const istTalent = Boolean((person as { ist_talent?: boolean } | null)?.ist_talent);
 
-    const verify = (hash: string, typ: string) =>
-      `${Deno.env.get("SUPABASE_URL")}/auth/v1/verify?token=${encodeURIComponent(hash)}` +
-      `&type=${encodeURIComponent(typ)}&redirect_to=${encodeURIComponent(e.redirect_to || e.site_url)}`;
+    // redirect_to hat Supabase bereits gegen die erlaubten Redirect-URLs geprüft
+    const verify = (hash: string, typ: string) => appLoginLink(e.redirect_to || e.site_url, hash, typ);
 
     const vorlage = e.email_action_type === "invite" && istTalent ? "talent_einladung" : "login";
     // Code nur bei der normalen Anmeldung: die App prüft ihn mit verifyOtp(type «email»)
