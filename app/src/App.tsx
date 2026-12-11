@@ -3,6 +3,7 @@ import { Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom"
 import { useApp, STAFF, TALENT } from "./lib/session";
 import { Btn, Laden, Page, Stripe, ToastHost, Hinweis } from "./components/ui";
 import Login from "./pages/Login";
+import Anmelden from "./pages/Anmelden";
 import Home from "./pages/Home";
 import Onboarding from "./pages/Onboarding";
 import PreCheckin from "./pages/PreCheckin";
@@ -74,6 +75,7 @@ export default function App() {
   const loc = useLocation();
 
   if (laedt) return <Laden />;
+  if (loc.pathname === "/anmelden") return <><Anmelden /><ToastHost /></>;   // Login-Link aus der Mail einlösen
   if (!session) {
     if (loc.pathname !== "/login") return <Navigate to={`/login?weiter=${encodeURIComponent(loc.pathname + loc.search)}`} replace />;
     return <><Login /><ToastHost /></>;

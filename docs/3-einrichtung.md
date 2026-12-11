@@ -90,8 +90,9 @@ Im Dashboard unter *Edge Functions → Secrets* oder mit der CLI (`supabase secr
 - *Hooks → Send Email Hook*: Typ HTTPS, URL `https://<ref>.supabase.co/functions/v1/auth-mail-hook`,
   «Generate secret» → als Secret `SEND_EMAIL_HOOK_SECRET` setzen (Wert beginnt mit `v1,whsec_`).
   Damit kommen auch Login-Links über Microsoft 365 und im SPOWE-Layout, samt Code für die installierte App.
-  Ohne Hook (nur zum Testen) verschickt Supabase die eigene Vorlage: unter *Emails → Magic Link* `{{ .Token }}`
-  ergänzen, sonst fehlt der Code.
+  Ohne Hook (nur zum Testen) verschickt Supabase die eigene Vorlage. Dann unter *Emails* die Vorlagen
+  «Magic Link» und «Invite user» anpassen: Link `{{ .SiteURL }}/anmelden?token_hash={{ .TokenHash }}&type=magiclink`
+  (bei «Invite user» `type=invite`) und den Code `{{ .Token }}`.
 
 ### Erste OK-Person
 
