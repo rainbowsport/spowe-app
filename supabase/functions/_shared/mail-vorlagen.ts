@@ -16,6 +16,7 @@ export interface MailDaten {
   bis?: string;         // Ende der Buchungsphase
   max?: number | null;  // Buchungen pro Person in der Phase
   link: string;         // Login- oder App-Link
+  code?: string;        // Einmal-Code zum Eintippen (installierte App auf dem iPhone)
 }
 
 export interface Mail { betreff: string; html: string; text: string; }
@@ -184,6 +185,11 @@ export function baueMail(v: Vorlage, sp: Sprache, d: MailDaten): Mail {
           : `Hi ${n}, use the button to sign in to the SPOWE app. If you didn’t request a link, you can ignore this email.`],
         knopf: de ? "Anmelden" : "Sign in",
         hinweis: de ? "Der Link ist 24 Stunden gültig und funktioniert nur einmal." : "The link is valid for 24 hours and works only once.",
+        box: d.code ? {
+          titel: de ? `Oder Code eingeben: ${esc(d.code)}` : `Or enter this code: ${esc(d.code)}`,
+          text: de ? "Hast du die SPOWE-App auf dem Startbildschirm, tipp den Code dort auf der Anmeldeseite ein. So bleibst du in der App angemeldet."
+            : "If you have the SPOWE app on your home screen, type the code on its sign-in page. That keeps you signed in inside the app.",
+        } : undefined,
       }, d.link);
   }
 }

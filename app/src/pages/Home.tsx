@@ -4,6 +4,7 @@ import { useApp, STAFF, TALENT } from "../lib/session";
 import { chf, datum, name, tagZeit, von_bis, tag } from "../lib/format";
 import { Absaetze, Badge, Card, Page, Stripe, useLaden } from "../components/ui";
 import QrCode from "../components/QrCode";
+import Installieren from "../components/Installieren";
 
 export default function Home() {
   const { status, t, lang, hat } = useApp();
@@ -58,6 +59,8 @@ export default function Home() {
           <p style={{ marginTop: 10 }}>{t("Kein gültiges Teilnahmeticket gefunden.", "No valid ticket found.")}</p>
         )}
       </div>
+
+      <Installieren />
 
       {angeboten.map((b) => (
         <Card key={b.id} className="card-accent" to="/meine-buchungen">

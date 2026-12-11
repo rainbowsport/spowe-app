@@ -55,7 +55,9 @@ Deno.serve(async (req) => {
       `&type=${encodeURIComponent(typ)}&redirect_to=${encodeURIComponent(e.redirect_to || e.site_url)}`;
 
     const vorlage = e.email_action_type === "invite" && istTalent ? "talent_einladung" : "login";
-    const mail = baueMail(vorlage, sprache, { vorname, link: verify(e.token_hash, e.email_action_type) });
+    // Code nur bei der normalen Anmeldung: die App prüft ihn mit verifyOtp(type «email»)
+    const code = vorlage === "login" && ["magiclink", "login"].includes(e.email_action_type) ? e.token : undefined;
+    const mail = baueMail(vorlage, sprache, { vorname, code, link: verify(e.token_hash, e.email_action_type) });
 
     // Bei einer E-Mail-Änderung bestätigt die neue Adresse; Supabase liefert dafür token_hash_new
     if (e.email_action_type === "email_change" && user.new_email && e.token_hash_new) {

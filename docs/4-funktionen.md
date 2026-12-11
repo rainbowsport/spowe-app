@@ -12,6 +12,17 @@ Unten fünf Bereiche: **Start, Programm, Leute, Infos, Ich**.
 - Die Willkommens-Mail nach dem Ticketkauf enthält bereits einen Login-Link.
 - Wer kein Ticket hat, bekommt keinen Link; neue Tickets erscheinen etwa 15 Minuten nach dem Kauf.
 - Einige FAQ sind schon auf der Login-Seite sichtbar.
+- Die Login-Mail enthält zusätzlich einen **Code** (8 Ziffern). Er wird auf der Login-Seite eingetippt, wenn der Link
+  nicht passt: in der installierten App auf dem iPhone (dort öffnet sich ein Link immer in Safari, und Safari und die
+  App teilen kein Login) oder wenn die Mail auf einem anderen Gerät gelesen wird.
+
+### App auf dem Startbildschirm
+
+- Auf der Login-Seite und auf der Startseite erscheint eine Karte «SPOWE als App auf dem Startbildschirm».
+- **Android, Chrome und Edge:** Knopf «Installieren» öffnet den Dialog des Browsers.
+- **iPhone und iPad:** Apple bietet keinen Knopf dafür an; «So geht’s» zeigt die drei Handgriffe
+  (Teilen → «Zum Home-Bildschirm» → Hinzufügen). Danach in der App einmal mit dem Code anmelden.
+- Ist die App schon installiert, bleibt die Karte weg. «Später» blendet sie 14 Tage aus (nur auf diesem Gerät).
 
 ### Start
 
