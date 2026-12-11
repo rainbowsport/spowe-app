@@ -4,6 +4,7 @@ import { db, q, type Row } from "../lib/supabase";
 import { useApp } from "../lib/session";
 import { Btn, Field, Fehler, Hinweis, Input, Segment, Stripe, useLaden } from "../components/ui";
 import Installieren, { istInstalliert } from "../components/Installieren";
+import Version from "../components/Version";
 
 export default function Login() {
   const { t, lang, setLang } = useApp();
@@ -114,6 +115,7 @@ export default function Login() {
       <p className="muted" style={{ fontSize: 13, marginTop: 24, textAlign: "center" }}>
         {t("Fragen?", "Questions?")} <a href="mailto:sportweekend@rainbowsport.ch">sportweekend@rainbowsport.ch</a>
       </p>
+      <Version mitDb={false} />
     </div>
   );
 }

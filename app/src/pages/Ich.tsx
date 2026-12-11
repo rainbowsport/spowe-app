@@ -4,6 +4,7 @@ import { useApp } from "../lib/session";
 import { name } from "../lib/format";
 import { ROLLE, lbl } from "../lib/labels";
 import { Btn, Card, Fehler, Page, Segment, Toggle, toast, useAktion, useLaden } from "../components/ui";
+import Version from "../components/Version";
 
 export default function Ich() {
   const { status, t, lang, setLang, neuLaden, abmelden } = useApp();
@@ -83,6 +84,7 @@ export default function Ich() {
            "Name and email come from your ticket. To cancel or transfer your ticket, use Eventfrog.")}
       </p>
       <Btn block variant="ghost" onClick={abmelden}>{t("Abmelden", "Log out")}</Btn>
+      <Version />
     </Page>
   );
 }
