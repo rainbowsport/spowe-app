@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import { AppProvider } from "./lib/session";
 import App from "./App";
 import "./styles.css";
+import "./components/Installieren";   // fängt den Installations-Dialog früh ab
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
