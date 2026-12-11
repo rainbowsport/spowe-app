@@ -160,6 +160,13 @@ Dependabot schlägt monatlich gebündelte Updates vor (npm im Frontend, GitHub A
 - Feldnamen der Eventfrog-Formularfragen sind heuristisch (`eventfrog-sync/normalize.ts`); mit `?modus=struktur` gegen
   das echte Event festlegen.
 - Inhalt der Eventfrog-QR-Codes unbekannt (`ticketAusScan`).
-- Fest auf 2027: `TAGE` in `pages/ok/Planung.tsx`, `STANDARD_OEFFNUNG` in `pages/ok/planer.ts`, `VORLAGEN` in
-  `pages/talent/TalentPortal.tsx`, Startdaten für Nächte und Mahlzeiten in der ersten Migration. Vor 2028 in die
-  Einstellungen verschieben (siehe [6 Betrieb, Jahreswechsel](6-betrieb.md#jahreswechsel)).
+- Feldnamen der Event-Stammdaten (Beginn, Ende, Ort) sind ebenfalls heuristisch (`eventfrog-sync/event.ts`);
+  mit `?modus=event` prüfen.
+
+### Event-Stammdaten
+
+Titel, Beginn, Ende und Ort liegen in `app_einstellung` (`event_…`). Der Sync übernimmt sie aus Eventfrog
+(`event_stammdaten_setzen`, nur wenn `event_aus_eventfrog = ja`); die App liest sie über `event_daten()` (auch ohne Login),
+Edge Functions über `_shared/event.ts`. Eventfrog wird dafür nie live abgefragt. Daraus abgeleitet: Programmtage im Planer,
+Standard-Öffnungszeiten, Talent-Schnellwahl, Texte in App, Mails und Kalender. `event_tage_anlegen()` (OK) legt fehlende
+Nächte und Mahlzeiten an.

@@ -3,8 +3,11 @@ import { tag, von_bis } from "../../lib/format";
 import { AUFGABE, lbl, optionen } from "../../lib/labels";
 import { Badge, Hinweis, Page, useLaden } from "../../components/ui";
 import Crud from "../../components/Crud";
+import { useEvent } from "../../lib/event";
 
 export default function Schichten() {
+  const ev = useEvent();
+  const zweiStundenVorher = new Date(Date.parse(ev.beginn) - 2 * 3600e3).toISOString();
   const d = useLaden(async () => {
     const [ressourcen, captains, belegung, bereitschaft] = await Promise.all([
       q<Row[]>(db.from("ressource").select("id, name").order("name")),
@@ -23,7 +26,7 @@ export default function Schichten() {
       <Hinweis>Aus dem Pre-Check-in: {ja} Personen helfen sicher mit, {vielleicht} vielleicht. Offene Schichten sehen alle mit Crew-Rolle unter «Crew» und buchen sie selbst.
         Captains bestätigen den Einsatz; dann gibt es die Credits automatisch.</Hinweis>
       {d.daten && (
-        <Crud table="schicht" order="start" neu={{ aufgabe: "check_in", benoetigt: 4, start: "2027-09-24T14:00:00+02:00", ende: "2027-09-24T16:00:00+02:00" }}
+        <Crud table="schicht" order="start" neu={{ aufgabe: "check_in", benoetigt: 4, start: zweiStundenVorher, ende: ev.beginn }}
           felder={[
             { key: "aufgabe", label: "Aufgabe", typ: "select", pflicht: true, options: optionen(AUFGABE) },
             { key: "start", label: "Beginn", typ: "datetime", pflicht: true }, { key: "ende", label: "Ende", typ: "datetime", pflicht: true },

@@ -13,6 +13,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { baueMail, type Sprache } from "../_shared/mail-vorlagen.ts";
 import { sendeMail } from "../_shared/graph.ts";
 import { appLoginLink } from "../_shared/app-link.ts";
+import { ladeEvent } from "../_shared/event.ts";
 
 interface HookPayload {
   user: { email: string; new_email?: string; user_metadata?: Record<string, unknown> };
@@ -57,11 +58,12 @@ Deno.serve(async (req) => {
     const vorlage = e.email_action_type === "invite" && istTalent ? "talent_einladung" : "login";
     // Code nur bei der normalen Anmeldung: die App prüft ihn mit verifyOtp(type «email»)
     const code = vorlage === "login" && ["magiclink", "login"].includes(e.email_action_type) ? e.token : undefined;
-    const mail = baueMail(vorlage, sprache, { vorname, code, link: verify(e.token_hash, e.email_action_type) });
+    const ev = await ladeEvent(db);
+    const mail = baueMail(vorlage, sprache, { vorname, code, link: verify(e.token_hash, e.email_action_type) }, ev);
 
     // Bei einer E-Mail-Änderung bestätigt die neue Adresse; Supabase liefert dafür token_hash_new
     if (e.email_action_type === "email_change" && user.new_email && e.token_hash_new) {
-      await sendeMail(user.new_email, baueMail("login", sprache, { vorname, link: verify(e.token_hash_new, "email_change") }));
+      await sendeMail(user.new_email, baueMail("login", sprache, { vorname, link: verify(e.token_hash_new, "email_change") }, ev));
     } else {
       await sendeMail(user.email, mail);
     }

@@ -1,17 +1,19 @@
 import { db, q, rpc, type Row } from "../../lib/supabase";
 import { datum } from "../../lib/format";
 import { Btn, Fehler, Hinweis, Laden, Page, useLaden } from "../../components/ui";
+import { eventSlug, useEvent } from "../../lib/event";
 
 const ART: Record<string, string> = { fruehstueck: "Frühstück", mittag: "Mittagessen", abend: "Abendessen" };
 
-function csv(zeilen: (string | number | null)[][]) {
+function csv(zeilen: (string | number | null)[][], name: string) {
   const s = zeilen.map((z) => z.map((x) => `"${String(x ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
   const url = URL.createObjectURL(new Blob(["﻿" + s], { type: "text/csv;charset=utf-8" }));
-  const a = document.createElement("a"); a.href = url; a.download = "spowe2027-kueche.csv"; a.click();
+  const a = document.createElement("a"); a.href = url; a.download = `${name}-kueche.csv`; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export default function Kueche() {
+  const ev = useEvent();
   const d = useLaden(async () => {
     const [zahlen, sensibel] = await Promise.all([
       rpc<Row[]>("kuechen_zahlen"),
@@ -27,7 +29,7 @@ export default function Kueche() {
     <Page title="Küche" wide actions={d.daten && <Btn small variant="soft" onClick={() => csv([
       ["Tag", "Mahlzeit", "Ort", "Ernährung", "Anzahl"], ...d.daten!.zahlen.map((z) => [z.tag, ART[z.art], z.ort, z.ernaehrung, z.anzahl]),
       [], ["Name", "Ernährung", "Allergien", "Unterstützung"],
-      ...d.daten!.sensibel.map((s) => [`${s.person?.vorname} ${s.person?.nachname}`, s.ernaehrung, s.allergien, s.unterstuetzungsbedarf])])}>CSV exportieren</Btn>}>
+      ...d.daten!.sensibel.map((s) => [`${s.person?.vorname} ${s.person?.nachname}`, s.ernaehrung, s.allergien, s.unterstuetzungsbedarf])], eventSlug(ev))}>CSV exportieren</Btn>}>
       <Hinweis tone="warn">Gesundheitsdaten: nur an die Küche weitergeben, nicht ausdrucken und herumliegen lassen. Sie werden nach dem Weekend gelöscht.</Hinweis>
       <Fehler text={d.fehler} retry={d.laden} />
       {!d.daten && !d.fehler && <Laden />}

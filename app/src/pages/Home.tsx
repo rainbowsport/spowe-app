@@ -5,9 +5,11 @@ import { chf, datum, name, tagZeit, von_bis, tag } from "../lib/format";
 import { Absaetze, Badge, Card, Page, Stripe, useLaden } from "../components/ui";
 import QrCode from "../components/QrCode";
 import Installieren from "../components/Installieren";
+import { useEvent, zeitraumKurz } from "../lib/event";
 
 export default function Home() {
   const { status, t, lang, hat } = useApp();
+  const ev = useEvent();
   const s = status!;
   const teilnahme = s.tickets.find((x) => x.art === "teilnahme");
   const zusaetze = s.tickets.filter((x) => x.art === "zusatz");
@@ -35,7 +37,7 @@ export default function Home() {
     <Page>
       <div className="hero">
         <Stripe />
-        <small style={{ color: "#B9B4C8" }}>SPOWE Filzbach 2027 · 24.–26.09.</small>
+        <small style={{ color: "#B9B4C8" }}>{ev.titel} · {zeitraumKurz(ev)}</small>
         <h1 style={{ marginTop: 4 }}>{t("Hallo", "Hi")} {name(s.person)}</h1>
         {teilnahme ? (
           <div className="row" style={{ marginTop: 14, alignItems: "flex-end", flexWrap: "nowrap" }}>

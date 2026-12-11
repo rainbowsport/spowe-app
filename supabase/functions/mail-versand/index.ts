@@ -10,6 +10,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { baueMail, type Sprache, type Vorlage } from "../_shared/mail-vorlagen.ts";
 import { GraphFehler, sendeMail } from "../_shared/graph.ts";
 import { appLoginLink } from "../_shared/app-link.ts";
+import { ladeEvent } from "../_shared/event.ts";
 
 const env = (k: string) => {
   const v = Deno.env.get(k);
@@ -40,6 +41,7 @@ Deno.serve(async (req) => {
 
   const { data: frist } = await db.from("app_einstellung").select("wert").eq("schluessel", "precheckin_frist").maybeSingle();
 
+  const ev = await ladeEvent(db);   // Titel, Datum, Ort aus unserer DB
   let gesendet = 0, fehler = 0;
   for (const m of mails) {
     try {
@@ -61,7 +63,7 @@ Deno.serve(async (req) => {
         ...m.daten,
         frist: m.daten?.frist ?? (m.vorlage === "willkommen" ? frist?.wert : undefined),
         link: appLoginLink(ziel, link.properties.hashed_token, link.properties.verification_type),
-      });
+      }, ev);
 
       await sendeMail(m.empfaenger, mail);
       await db.rpc("mail_ergebnis", { p_id: m.id, p_ok: true });

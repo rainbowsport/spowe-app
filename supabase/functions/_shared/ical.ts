@@ -1,4 +1,5 @@
 // iCalendar (RFC 5545) für das persönliche Kalender-Abo
+import { EVENT_STANDARD, type EventInfo, slug } from "./event.ts";
 
 export interface Eintrag {
   uid: string; art: string; titel: string; beschreibung: string | null; ort: string | null;
@@ -23,15 +24,15 @@ function falte(zeile: string): string {
   return teile.join("\r\n ");
 }
 
-export function baueKalender(eintraege: Eintrag[], sprache: "de" | "en", appUrl: string): string {
+export function baueKalender(eintraege: Eintrag[], sprache: "de" | "en", appUrl: string, ev: EventInfo = EVENT_STANDARD): string {
   const jetzt = utc(new Date().toISOString());
   const z: string[] = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Rainbow Sport Zuerich//SPOWE 2027//DE",
+    "PRODID:-//Rainbow Sport Zuerich//SPOWE App//DE",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    `X-WR-CALNAME:${sprache === "en" ? "SPOWE 2027 – my schedule" : "SPOWE 2027 – meine Termine"}`,
+    `X-WR-CALNAME:${esc(ev.titel)} – ${sprache === "en" ? "my schedule" : "meine Termine"}`,
     "X-WR-TIMEZONE:Europe/Zurich",
     "REFRESH-INTERVAL;VALUE=DURATION:PT1H",      // Wunsch an den Kalender: stündlich aktualisieren
     "X-PUBLISHED-TTL:PT1H",
@@ -42,7 +43,7 @@ export function baueKalender(eintraege: Eintrag[], sprache: "de" | "en", appUrl:
       .filter(Boolean).join("\n\n");
     z.push(
       "BEGIN:VEVENT",
-      `UID:${e.uid}@spowe2027`,
+      `UID:${e.uid}@${slug(ev)}`,
       `DTSTAMP:${jetzt}`,
       `LAST-MODIFIED:${utc(e.geaendert)}`,
       `DTSTART:${utc(e.start)}`,

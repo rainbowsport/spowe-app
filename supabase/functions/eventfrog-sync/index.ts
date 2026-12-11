@@ -6,19 +6,21 @@
 //
 // Secrets (supabase secrets set …):
 //   EVENTFROG_API_KEY    Key vom Typ «Organizer API: Read»
-//   EVENTFROG_EVENT_ID   ID des Events SPOWE 2027 (aus ?modus=events)
+//   EVENTFROG_EVENT_ID   ID des verbundenen Events (aus ?modus=events)
 //   SYNC_SECRET          langer Zufallswert; muss im Header x-sync-secret mitkommen
 // SUPABASE_URL und SUPABASE_SERVICE_ROLE_KEY stellt Supabase automatisch bereit.
 //
 // Modi (Query-Parameter ?modus=…):
 //   sync        (Standard) Tickets abgleichen
 //   events      eigene Events mit ID und Titel auflisten → EVENTFROG_EVENT_ID finden
+//   event       Stammdaten des verbundenen Events (Titel, Beginn, Ende, Ort), NICHT gespeichert
 //   kategorien  Ticketkategorien mit ID und Titel → in ticket_kategorie_def.eventfrog_kategorie_id eintragen
 //   struktur    Aufbau einer Transaktion OHNE Inhalte + gefundene Fragetexte → Feldnamen prüfen
 //   probe       erste 3 Tickets normalisiert, aber NICHT gespeichert (Personendaten maskiert)
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { fragetexte, normalisiere, struktur, type FeldMapping, type Json } from "./normalize.ts";
+import { eventStammdaten } from "./event.ts";
 
 const API = "https://api.eventfrog.net/organizer/v1";
 const PER_PAGE = 1000;
@@ -86,6 +88,15 @@ Deno.serve(async (req) => {
 
     const eventId = env("EVENTFROG_EVENT_ID");
 
+    // Stammdaten des Events (Titel, Beginn, Ende, Ort) – werden in unserer DB gespeichert,
+    // die App fragt Eventfrog nie live ab
+    const ladeEvent = async () => {
+      const r = await efGet(`/events/${eventId}`);
+      const e = (r.data ?? r.event ?? r) as Json;
+      return { roh_felder: Object.keys(e), stamm: eventStammdaten(e, titel) };
+    };
+    if (modus === "event") return antwort(await ladeEvent());
+
     if (modus === "kategorien") {
       const kat = await efAlle(`/events/${eventId}/ticketcategories`);
       return antwort(kat.map((k) => ({ eventfrog_kategorie_id: String(k.id), titel: titel(k) })));
@@ -133,6 +144,14 @@ Deno.serve(async (req) => {
 
     const zaehler: Record<string, number> = { neu: 0, aktualisiert: 0, storniert: 0, klaerung: 0 };
     const fehler: string[] = [];
+
+    try {
+      const { stamm } = await ladeEvent();
+      const { error } = await db.rpc("event_stammdaten_setzen", { p: stamm });
+      if (error) fehler.push(`Event-Stammdaten: ${error.message}`);
+    } catch (e) {
+      fehler.push(`Event-Stammdaten: ${(e as Error).message}`);   // Tickets trotzdem abgleichen
+    }
     for (const t of tickets) {
       const { data, error } = await db.rpc("ordne_ticket_zu", { p_sync_lauf: lauf.id, p: t });
       if (error) fehler.push(`${t.ticket_nr}: ${error.message}`);

@@ -75,9 +75,10 @@ So sieht man auch, ob Test und Live gleich weit sind.
 
 Vor dem nächsten SPOWE (in einem Pull Request, mit Claude):
 
-1. Feste Daten in Einstellungen verschieben: Weekend-Tage, Standard-Öffnungszeiten, Schnellwahl der Talent-Verfügbarkeit
-   (siehe [5.7](5-technik.md#57-bekannte-offene-punkte)).
-2. Neue Nächte, Mahlzeiten und Ticketkategorien des Jahres per Migration oder in der App.
+1. Neues Eventfrog-Event verbinden (`EVENTFROG_EVENT_ID`). Titel, Beginn, Ende und Ort übernimmt der Sync selbst;
+   daraus richten sich Texte, Mails, Kalender, Programmtage, Öffnungszeiten und Talent-Schnellwahl.
+2. **OK → Einstellungen → App → Nächte und Mahlzeiten anlegen**; Nächte und Mahlzeiten des Vorjahres löschen.
+   Ticketkategorien des Jahres in der App erfassen.
 3. Personendaten des Vorjahres löschen oder anonymisieren; behalten: Räume, Zimmer, Sportarten, FAQ, Texte, Fragen,
    Social-Profile mit «behalten».
-4. Neuen Eventfrog-Key und Event-ID setzen; `willkommen_aktiv` erst nach dem Test einschalten.
+4. Bei Bedarf neuen Eventfrog-Key setzen; `willkommen_aktiv` erst nach dem Test einschalten.

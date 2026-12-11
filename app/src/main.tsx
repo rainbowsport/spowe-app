@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { AppProvider } from "./lib/session";
+import { EventProvider } from "./lib/event";
 import App from "./App";
 import "./styles.css";
 import "./components/Installieren";   // fängt den Installations-Dialog früh ab
@@ -9,9 +10,11 @@ import "./components/Installieren";   // fängt den Installations-Dialog früh a
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
-      <AppProvider>
-        <App />
-      </AppProvider>
+      <EventProvider>
+        <AppProvider>
+          <App />
+        </AppProvider>
+      </EventProvider>
     </BrowserRouter>
   </StrictMode>,
 );

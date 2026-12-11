@@ -8,23 +8,29 @@
 
 import type { Row } from "../../lib/supabase";
 import { lokalZuIso } from "../../lib/format";
+import { EVENT_STANDARD, eventTage, uhrzeit, type EventDaten } from "../../lib/event";
 
 export interface Vorschlag { angebot: Row; start: string; ende: string; ressource: Row; grund: string }
 
 const MIN = 60e3;
 const WECHSEL = 10 * MIN;
 
-// Standard-Öffnungszeiten aus dem Konzept, falls für einen Raum keine erfasst sind
-export const STANDARD_OEFFNUNG = [
-  { von: "2027-09-24T16:30", bis: "2027-09-24T22:00" },
-  { von: "2027-09-25T08:00", bis: "2027-09-25T22:00" },
-  { von: "2027-09-26T08:00", bis: "2027-09-26T16:00" },
-];
-const BAD_OEFFNUNG = [
-  { von: "2027-09-24T19:00", bis: "2027-09-24T21:00" },
-  { von: "2027-09-25T08:00", bis: "2027-09-25T21:00" },
-  { von: "2027-09-26T08:00", bis: "2027-09-26T16:00" },
-];
+// Standard-Öffnungszeiten (wie im Konzept), falls für einen Raum keine erfasst sind – aus Beginn/Ende des Events:
+// erster Tag ab Beginn + 30 Min. bis 22:00, mittlere Tage 08:00–22:00, letzter Tag 08:00 bis Ende.
+// Hallenbad: erster Tag 19:00–21:00, sonst bis 21:00.
+export function standardOeffnung(ev: EventDaten, bad = false): { von: string; bis: string }[] {
+  const tage = eventTage(ev);
+  const start = new Date(Date.parse(ev.beginn) + 30 * MIN).toISOString();
+  const abend = bad ? "21:00" : "22:00";
+  return tage.map((t, i) => {
+    const erster = i === 0, letzter = i === tage.length - 1;
+    let von = erster ? uhrzeit(start) : "08:00";
+    if (erster && bad && von < "19:00") von = "19:00";
+    let bis = letzter ? uhrzeit(ev.ende) : abend;
+    if (letzter && !erster && bis > abend) bis = abend;
+    return { von: `${t}T${von}`, bis: `${t}T${bis}` };
+  }).filter((o) => o.von < o.bis);
+}
 
 const WUNSCH: [RegExp, string][] = [
   [/theorie|seminar|vortrag|talk|raum\b/i, "theorie"], [/bad|schwimm|pool|wasser/i, "bad"],
@@ -43,8 +49,8 @@ function passendeTypen(a: Row): string[] {
 type Band = [number, number];
 const ueberlappt = (a: Band, b: Band) => a[0] < b[1] && b[0] < a[1];
 
-export function planeVorschlag({ angebote, termine, ressourcen, oeffnungen, verfuegbarkeit, mahlzeiten }:
-  { angebote: Row[]; termine: Row[]; ressourcen: Row[]; oeffnungen: Row[]; verfuegbarkeit: Row[]; mahlzeiten: Row[] }): Vorschlag[] {
+export function planeVorschlag({ angebote, termine, ressourcen, oeffnungen, verfuegbarkeit, mahlzeiten, ev = EVENT_STANDARD }:
+  { angebote: Row[]; termine: Row[]; ressourcen: Row[]; oeffnungen: Row[]; verfuegbarkeit: Row[]; mahlzeiten: Row[]; ev?: EventDaten }): Vorschlag[] {
   const aktiv = termine.filter((t) => !["abgesagt", "ersetzt"].includes(t.status));
 
   // Belegung pro Raum und pro Talent
@@ -65,7 +71,7 @@ export function planeVorschlag({ angebote, termine, ressourcen, oeffnungen, verf
   const offenFuer = (r: Row): Band[] => {
     const eigene = oeffnungen.filter((o) => o.ressource_id === r.id).map((o) => [Date.parse(o.von), Date.parse(o.bis)] as Band);
     if (eigene.length) return eigene;
-    return (r.typ === "bad" ? BAD_OEFFNUNG : STANDARD_OEFFNUNG).map((o) => [Date.parse(lokalZuIso(o.von)!), Date.parse(lokalZuIso(o.bis)!)] as Band);
+    return standardOeffnung(ev, r.typ === "bad").map((o) => [Date.parse(lokalZuIso(o.von)!), Date.parse(lokalZuIso(o.bis)!)] as Band);
   };
 
   const geplant = new Map<string, number>();

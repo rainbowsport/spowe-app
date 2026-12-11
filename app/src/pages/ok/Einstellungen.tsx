@@ -2,12 +2,25 @@ import { useState } from "react";
 import { db, q, type Row } from "../../lib/supabase";
 import { useApp } from "../../lib/session";
 import { tagZeit } from "../../lib/format";
+import { useEvent, useEventNeuLaden, zeitraumKurz, uhrzeit } from "../../lib/event";
 import { ROLLE, optionen } from "../../lib/labels";
-import { Badge, Hinweis, Page, Segment, useLaden } from "../../components/ui";
+import { Badge, Btn, Hinweis, Page, Segment, toast, useAktion, useLaden } from "../../components/ui";
+import { rpc } from "../../lib/supabase";
 import Crud from "../../components/Crud";
 
 export default function Einstellungen() {
   const { hat } = useApp();
+  const ev = useEvent();
+  const evNeu = useEventNeuLaden();
+  const a = useAktion();
+  async function tageAnlegen() {
+    let r: Record<string, number> = {};
+    if (await a.los(async () => { r = await rpc("event_tage_anlegen"); })) {
+      toast(`${r.naechte_neu} Nächte und ${r.mahlzeiten_neu} Mahlzeiten neu angelegt`);
+      if (r.naechte_ausserhalb || r.mahlzeiten_ausserhalb)
+        alert(`Achtung: ${r.naechte_ausserhalb} Nächte und ${r.mahlzeiten_ausserhalb} Mahlzeiten liegen ausserhalb des Events (z. B. vom Vorjahr). Bitte prüfen und bei Bedarf löschen.`);
+    }
+  }
   const tabs = [
     hat("ok") && { value: "app", label: "App" },
     hat("programme") && { value: "phasen", label: "Buchungsphasen" },
@@ -33,7 +46,30 @@ export default function Einstellungen() {
       <Segment value={tab} onChange={setTab} options={tabs} />
 
       {tab === "app" && <>
-        <Hinweis>Fristen und Schalter. Zeiten mit Zeitzone eingeben, z. B. 2027-09-24 12:00+02.</Hinweis>
+        <div className="card" style={{ marginBottom: 12 }}>
+          <div className="row-between">
+            <div>
+              <h3>{ev.titel}</h3>
+              <div>{zeitraumKurz(ev)} · {uhrzeit(ev.beginn)} bis {uhrzeit(ev.ende)}</div>
+              <small>{ev.ort}</small>
+            </div>
+            <Badge tone={ev.aus_eventfrog ? "ok" : "warn"}>{ev.aus_eventfrog ? "aus Eventfrog" : "von Hand"}</Badge>
+          </div>
+          <small style={{ display: "block", marginTop: 8 }}>
+            {ev.aus_eventfrog
+              ? <>Der Sync übernimmt Titel, Beginn, Ende und Ort alle 15 Minuten aus dem verbundenen Eventfrog-Event{ev.aktualisiert ? ` (zuletzt ${tagZeit(ev.aktualisiert)})` : " (noch nie)"}.
+                  Von Hand pflegen: unten «event_aus_eventfrog» auf «nein» setzen und die Werte «event_…» ändern.</>
+              : <>Werte unten unter «event_…» ändern. Für den Abgleich mit Eventfrog «event_aus_eventfrog» auf «ja» setzen.</>}
+          </small>
+          <div className="row" style={{ marginTop: 10 }}>
+            <Btn small variant="soft" onClick={tageAnlegen} disabled={a.laeuft}>Nächte und Mahlzeiten anlegen</Btn>
+            <Btn small variant="ghost" onClick={evNeu}>Neu laden</Btn>
+          </div>
+          <small style={{ display: "block", marginTop: 6 }} className="muted">
+            Legt für jeden Tag zwischen Beginn und Ende fehlende Nächte und Mahlzeiten an (Frühstück 06:45, Mittag 12:15, Abend 18:15; danach anpassbar). Bestehendes bleibt.
+          </small>
+        </div>
+        <Hinweis>Fristen und Schalter. Zeiten mit Zeitzone eingeben, z. B. {new Date(ev.beginn).toISOString().slice(0, 10)} 12:00+02.</Hinweis>
         <Crud table="app_einstellung" pk="schluessel" order="schluessel"
           felder={[{ key: "schluessel", label: "Schlüssel", pflicht: true }, { key: "wert", label: "Wert", pflicht: true }, { key: "bemerkung", label: "Bemerkung", typ: "textarea" }]}
           zeile={(r) => <div className="row-between"><span><b>{r.schluessel}</b><br /><small>{r.bemerkung}</small></span><Badge tone="accent">{r.wert}</Badge></div>} />
@@ -85,7 +121,7 @@ export default function Einstellungen() {
       {tab === "kategorien" && <>
         <Hinweis>Jede Ticketkategorie in Eventfrog braucht hier eine Zeile mit ihrer Eventfrog-ID (Sync mit ?modus=kategorien zeigt sie an).
           Neue Kategorien (z. B. Essens-Upgrade) als «zusatz» mit Mahlzeit-Option anlegen.</Hinweis>
-        <Crud table="ticket_kategorie_def" order="name" neu={{ art: "zusatz", mit_uebernachtung: false, aktiv: true, gueltig_von: "2027-09-24T16:00:00+02:00", gueltig_bis: "2027-09-26T16:00:00+02:00" }}
+        <Crud table="ticket_kategorie_def" order="name" neu={{ art: "zusatz", mit_uebernachtung: false, aktiv: true, gueltig_von: ev.beginn, gueltig_bis: ev.ende }}
           felder={[
             { key: "name", label: "Name", pflicht: true }, { key: "eventfrog_kategorie_id", label: "Eventfrog-ID" },
             { key: "art", label: "Art", typ: "select", pflicht: true, options: [{ value: "teilnahme", label: "Teilnahme" }, { value: "zusatz", label: "Zusatz" }] },

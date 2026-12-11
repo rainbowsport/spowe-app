@@ -4,11 +4,13 @@ import { db } from "../lib/supabase";
 import { useApp } from "../lib/session";
 import type { Lang } from "../lib/format";
 import { Btn, Chips, Fehler, Field, Input, Page, Segment, Stripe, toast, useAktion } from "../components/ui";
+import { useEvent } from "../lib/event";
 
 const PRONOMEN = ["sie/ihr", "er/ihm", "they/them", "she/her", "he/him", "keine"];
 
 export default function Onboarding() {
   const { status, t, neuLaden, setLang } = useApp();
+  const ev = useEvent();
   const p = status!.person;
   const nav = useNavigate();
   const [anzeige, setAnzeige] = useState(p.anzeigename ?? p.vorname);
@@ -43,7 +45,7 @@ export default function Onboarding() {
         <Stripe />
         <div style={{ fontFamily: "var(--display)", fontWeight: 700, fontSize: 34, marginTop: 18 }}>{anzeige || p.vorname}</div>
         {pronomen && <div style={{ color: "var(--ink-2)", marginTop: 4 }}>{pronomen}</div>}
-        <small style={{ display: "block", marginTop: 12, letterSpacing: ".1em" }}>SPOWE 2027</small>
+        <small style={{ display: "block", marginTop: 12, letterSpacing: ".1em" }}>{ev.titel}</small>
       </div>
 
       <Field label={t("Name auf dem Badge", "Name on badge")} hint={t("Vorname, Spitzname – wie du angesprochen werden möchtest", "First name or nickname – what you'd like to be called")}>
