@@ -92,6 +92,8 @@ Pull Request  →  main  →  Test (automatisch)  →  Freigabe im Tab «Actions
 | Notfall-Korrektur | normaler Pull Request | muss in beide Branches |
 
 Einschränkung: Liegen mehrere Änderungen auf Test, die noch nicht freigegeben sind, gehen sie bei der Freigabe gemeinsam live.
+Eine offene Live-Freigabe blockiert Test nicht. Kommt eine neuere Änderung, ersetzt ihre Freigabe-Anfrage die ältere;
+freigegeben wird also immer der neueste Stand.
 In der Woche vor dem Weekend darum nur noch mergen, was wirklich nötig ist.
 
 ### Wie viele Konten pro Dienst

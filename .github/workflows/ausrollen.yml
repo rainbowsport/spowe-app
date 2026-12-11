@@ -15,15 +15,18 @@ on:
     paths-ignore: ["docs/**", "**.md"]
   workflow_dispatch:
 
-concurrency:
-  group: ausrollen
-  cancel-in-progress: false
+# Warteschlange pro Job, nicht für den ganzen Lauf: Ein Lauf, der auf die Live-Freigabe wartet,
+# darf das Ausrollen auf Test nicht blockieren. Eine neuere Live-Freigabe ersetzt eine ältere,
+# noch nicht erteilte (sonst könnte man versehentlich einen alten Stand freigeben).
 
 jobs:
   test:
     # Erst wenn Supabase und Cloudflare eingerichtet sind: Repo-Variable AUSROLLEN_AKTIV = true
     if: vars.AUSROLLEN_AKTIV == 'true'
     runs-on: ubuntu-latest
+    concurrency:
+      group: ausrollen-test
+      cancel-in-progress: false
     environment:
       name: test
       url: ${{ steps.frontend.outputs.deployment-url }}
@@ -61,6 +64,9 @@ jobs:
   live:
     needs: test
     runs-on: ubuntu-latest
+    concurrency:
+      group: ausrollen-live
+      cancel-in-progress: true
     environment:
       name: live              # wartet auf Freigabe durch eine berechtigte Person
       url: https://spowe.rainbowsport.ch
