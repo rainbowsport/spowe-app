@@ -50,6 +50,8 @@ Ansprechperson und Freigabe: Matthias (OK). Live unter https://spowe.rainbowspor
 
 ## Bekannte offene Punkte
 
+- Vor dem Livegang: Sicherheitsprüfung gemäss Issue #15 (Rechte pro Rolle, Edge Functions, Advisor, Konten).
+
 - Eventfrog-Feldnamen der Formularfragen sind heuristisch (`supabase/functions/eventfrog-sync/normalize.ts`,
   Tabelle `eventfrog_feld_mapping`). Mit `?modus=struktur` gegen das echte Event prüfen.
 - Inhalt des Eventfrog-QR-Codes unbekannt: `ticketAusScan` in `app/src/components/QrScanner.tsx`.

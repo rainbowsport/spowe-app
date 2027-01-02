@@ -76,7 +76,15 @@ Mit Plus-Adressen, alle Mails landen im Postfach sportweekend@rainbowsport.ch.
 
 Was nicht klappt: in einem Chat mit Claude beschreiben (mit Schritt-Nummer); die Korrektur kommt als Pull Request.
 
-## F Live schalten
+## F Sicherheitsprüfung
+
+- [ ] Zwei-Faktor-Anmeldung bei allen Konten (GitHub, Supabase, Cloudflare, Eventfrog, eCall, Microsoft 365), für alle Admins.
+- [ ] Sicherheitsprüfung gemäss GitHub-Issue [#15 «Sicherheitsprüfung vor dem Livegang»](https://github.com/rainbowsport/spowe-app/issues/15):
+      Rechte pro Rolle gezielt angreifen, Edge Functions, Supabase Security Advisor, Konten. Claude führt sie mit einem separaten
+      Prüf-Agenten durch, das OK bestätigt.
+- [ ] Alle Befunde behoben (Pull Requests), Issue geschlossen.
+
+## G Live schalten
 
 - [ ] Supabase-Projekt `spowe-live` wie in B (Pro-Plan ab Juni), GitHub-Umgebung `live` mit Pflicht-Freigabe.
 - [ ] Cloudflare-Variablen in der Umgebung `live`; eigene Domain `spowe.rainbowsport.ch` im Pages-Projekt, **danach** CNAME bei Netzone. → [3.6](3-einrichtung.md#36-cloudflare-pages)
